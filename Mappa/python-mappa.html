@@ -1,0 +1,1381 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>AD141 · Programmare in PythonMappa</title>
+<style>
+:root{--bg:#0D0F12;--card:#1F2329;--bd:#3A3D42;--ink:#E8EAED;--dim:#8A9099;--red:#EE0000}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:'Red Hat Text','Segoe UI',system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+svg#map{position:fixed;inset:0;width:100vw;height:100vh;touch-action:none;cursor:grab;display:block}
+svg#map.grab{cursor:grabbing}
+.sans{font-family:'Red Hat Display','Red Hat Text','Segoe UI',system-ui,sans-serif}
+.mono{font-family:'Source Code Pro',ui-monospace,Menlo,Consolas,monospace}
+.serif{font-family:Georgia,'Times New Roman',serif}
+.ipt,.wpod{cursor:pointer}.clk{cursor:pointer}.clk:hover{filter:brightness(1.4)}.lkhit{cursor:pointer}
+.ipt-ring{animation:pulse 2.2s ease-out infinite;transform-origin:center;transform-box:fill-box}
+@keyframes pulse{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.9);opacity:0}}
+.hud{position:fixed;z-index:5;background:rgba(20,22,26,.88);border:1px solid var(--bd);border-radius:14px;backdrop-filter:blur(6px)}
+#top{left:16px;top:14px;padding:10px 16px;max-width:calc(100vw - 260px)}
+#top h1{font-size:16px;margin:0;font-weight:800;letter-spacing:.2px}
+#top h1 b{color:var(--red)}
+#ver{color:var(--dim);font-weight:600;margin-left:2px}
+#crumb{font-size:13px;color:var(--dim);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#crumb .cur{color:var(--ink);font-weight:700}
+#level{font-size:12px;color:var(--dim);margin-top:2px}
+#btns{right:16px;top:14px;display:flex;gap:6px;padding:6px}
+#top{max-width:calc(50vw - 240px)}
+#srch{left:50%;transform:translateX(-50%);top:14px;width:clamp(220px,calc(100vw - 900px),400px);padding:6px}
+#q{width:100%;height:40px;border:1px solid var(--bd);border-radius:10px;background:#0F1115;color:var(--ink);font:inherit;font-size:15px;padding:0 12px 0 38px;outline:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%238A9099' stroke-width='2.5' stroke-linecap='round'><circle cx='11' cy='11' r='7'/><path d='M20 20l-4-4'/></svg>");background-repeat:no-repeat;background-position:12px 50%}
+#q:focus{border-color:#4DA3FF}
+#qres{display:none;margin-top:6px;max-height:min(62vh,560px);overflow:auto;border-radius:10px}
+#qres.open{display:block}
+.qr{padding:8px 12px;cursor:pointer;border-radius:8px}
+.qr:hover,.qr.sel{background:#262B33}
+.qr .qt{font-weight:700;font-size:14.5px}
+.qr .qb{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:#0B0D10;padding:1px 7px;border-radius:10px;margin-right:8px;vertical-align:1px}
+.qr .qs{font-size:12.5px;color:var(--dim);margin-top:2px;line-height:1.35}
+.qr mark{background:#4DA3FF33;color:#CFE4FF;border-radius:3px;padding:0 1px}
+.qnone{padding:10px 12px;color:var(--dim);font-size:14px}
+#vers{margin-left:14px}#vers a{color:var(--dim);text-decoration:none;margin-right:10px}#vers a:hover{color:var(--ink)}#vers a.cur{color:var(--ink);font-weight:800;border-bottom:2px solid var(--red)}
+button{font:inherit;color:var(--ink);background:#262A30;border:1px solid var(--bd);border-radius:10px;min-width:40px;height:40px;cursor:pointer;font-size:15px;padding:0 12px}
+button:hover{background:#30353C;border-color:#5a5f66}
+button.pri{background:var(--red);border-color:var(--red);font-weight:700}
+body.touring #b-tour{background:#fff;color:#000}
+#mmwrap{left:16px;bottom:16px;padding:6px}
+#mm{display:block;border-radius:8px;cursor:pointer}
+#hint{left:50%;bottom:16px;transform:translateX(-50%);padding:8px 16px;font-size:13px;color:var(--dim);white-space:nowrap}
+body.touring #hint{display:none}
+#tourlabel{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:6;padding:10px 22px;background:var(--red);border-radius:30px;font-weight:800;display:none}
+body.touring #tourlabel{display:block}
+#tip{position:fixed;z-index:9;display:none;pointer-events:none;max-width:300px;padding:8px 12px;background:#0B0D10;border:1px solid #5a5f66;border-radius:10px;font-size:14px;font-weight:700;line-height:1.3;box-shadow:0 6px 20px rgba(0,0,0,.5)}#tip small{display:block;font-size:11px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:#4DA3FF;margin-bottom:2px}
+#hc{position:fixed;z-index:9;display:none;pointer-events:none;width:min(560px,92vw);background:#171A1F;border:1px solid #5a5f66;border-radius:14px;padding:12px 14px 12px;box-shadow:0 10px 40px rgba(0,0,0,.6)}#hc .ht{font-weight:800;font-size:17px;margin-bottom:8px;font-family:'Red Hat Display','Red Hat Text',sans-serif}#hc .ht small{display:block;font-size:11px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:#4DA3FF;margin-bottom:2px}#hc .pawrap{margin:0}
+#info{position:fixed;z-index:8;top:0;right:0;bottom:0;width:min(var(--infow,440px),100vw);background:#171A1F;border-left:1px solid var(--bd);transform:translateX(105%);transition:transform .35s cubic-bezier(.2,.8,.2,1);overflow:hidden}
+#info-sc{height:100%;overflow:auto;padding:22px 24px 40px 28px}
+#info-grip{position:absolute;left:0;top:0;bottom:0;width:12px;cursor:ew-resize;z-index:3;touch-action:none}
+#info-grip::after{content:'';position:absolute;left:4px;top:50%;width:4px;height:64px;margin-top:-32px;border-radius:3px;background:#4C5158;transition:background .15s,height .15s}
+#info-grip:hover::after,body.resizing #info-grip::after{background:#4DA3FF;height:96px;margin-top:-48px}
+body.resizing{cursor:ew-resize;user-select:none}body.resizing #info{transition:none}
+#info.open{transform:none}
+#info.wide{width:min(var(--infow,580px),100vw)}
+.vplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;background:rgba(238,0,0,.92);color:#fff;font-size:14px;line-height:34px;text-align:center;padding-left:2px;box-sizing:border-box}
+.vdur{position:absolute;right:5px;bottom:4px;font-size:11px;font-weight:700;background:rgba(0,0,0,.75);padding:1px 5px;border-radius:5px}
+.vsec{margin-top:22px;border-top:1px solid var(--bd);padding-top:12px}
+.vhead{font-size:12px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:#EE0000;margin-bottom:8px}
+.vcard{margin-bottom:12px;cursor:pointer}
+.vthumb{position:relative;aspect-ratio:16/9;width:100%;background-size:cover;background-position:center;background-color:#0B0D10;border:1px solid var(--bd);border-radius:8px;overflow:hidden}
+.vcard:hover .vthumb{border-color:#4DA3FF}
+.vthumb .vplay{width:54px;height:54px;line-height:54px;font-size:22px}
+.vthumb video{position:absolute;inset:0;width:100%;height:100%;background:#000}
+.vcard.playing{cursor:default}
+.vmeta{margin-top:6px;font-size:14px}.vmeta b{display:block;color:#fff}.vmeta small{color:var(--dim);font-size:12.5px}
+.vmeta a,.verr a{color:#4DA3FF}.verr{font-size:13px;margin-top:4px;color:#FFB4B4}
+.pawrap{margin:4px 0 14px}
+svg.pa{display:block;width:100%;height:auto;background:#13161B;border:1px solid var(--bd);border-radius:12px 12px 0 0}
+.pbar{height:7px;background:#262A30;border:1px solid var(--bd);border-top:0;border-radius:0 0 12px 12px;overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:#4DA3FF}
+#info .tag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:#0B0D10;padding:3px 10px;border-radius:20px}
+#info h2{margin:12px 0 6px;font-size:26px;line-height:1.15;font-family:'Red Hat Display','Red Hat Text',system-ui,sans-serif}
+#info .body{font-size:15.5px;line-height:1.55;color:#D5D8DD}
+#info .body p{margin:.7em 0}
+#info .body ul{padding-left:20px}
+#info .body li{margin:.3em 0}
+#info .body b{color:#fff}
+#info .body code,#info .body pre{font-family:'Source Code Pro',ui-monospace,monospace}
+#info .body code{background:#262A30;padding:1px 6px;border-radius:5px;font-size:.92em}
+#info .body pre{background:#0B0D10;border:1px solid var(--bd);border-radius:10px;padding:12px 14px;font-size:13.5px;overflow:auto;color:#EDEDED;white-space:pre-wrap}
+#info .ref{font-size:13px;color:var(--dim);border-top:1px solid var(--bd);padding-top:10px;margin-top:18px}
+#info .x{position:absolute;right:14px;top:14px}
+#index{position:fixed;z-index:7;left:0;top:0;bottom:0;width:min(330px,100vw);background:#171A1F;border-right:1px solid var(--bd);transform:translateX(-105%);transition:transform .3s;overflow:auto;padding:70px 16px 30px}
+#index.open{transform:none}
+#index .x{position:absolute;right:12px;top:12px}
+.idx-p{margin-top:14px;padding:8px 12px;border-left:4px solid;cursor:pointer;background:#1D2127;border-radius:0 10px 10px 0}
+.idx-p small{display:block;color:var(--dim);font-size:12px}
+.idx-s{padding:7px 12px 7px 24px;font-size:14px;color:#C9CDD3;cursor:pointer;border-radius:8px}
+.idx-s:hover,.idx-p:hover{background:#262B33}
+@media(max-width:1000px){#srch{left:16px;transform:none;top:auto;bottom:16px;width:min(360px,calc(100vw - 32px))}#mmwrap{display:none}#qres{position:absolute;bottom:56px;left:6px;right:6px;margin:0;background:#171A1F;border:1px solid var(--bd)}#top{max-width:calc(100vw - 32px)}}
+@media(max-width:700px){#hint{display:none}#top{max-width:calc(100vw - 32px);top:62px}#btns{left:16px;right:16px;justify-content:space-between}#info{width:100vw;top:auto;height:62vh;border-left:0;border-top:1px solid var(--bd);transform:translateY(105%)}#info-grip{display:none}}
+</style><meta name="copyright" content="© 2026 Federico Volpe. CC BY-NC-ND 4.0"></head>
+<body>
+<svg id="map" xmlns="http://www.w3.org/2000/svg"></svg>
+<div id="top" class="hud"><h1><b id="brand"></b><span id="subtitle"></span><span id="ver"></span></h1><div id="crumb"></div><div id="level"><span id="lvl"></span><span id="vers"></span></div></div>
+<div id="srch" class="hud"><input id="q" type="search" placeholder="Cerca…  (Ctrl+F)" autocomplete="off" spellcheck="false"><div id="qres"></div></div>
+<div id="btns" class="hud"><button id="b-idx" title="Indice">☰ Indice</button><button id="b-tour" class="pri" title="Tour guidato">▶ Tour</button><button id="b-lnk" title="Mostra / nascondi le linee di collegamento">Linee</button><button id="b-home" title="Panoramica">⌂</button><button id="b-out" title="Zoom -">−</button><button id="b-in" title="Zoom +">+</button></div>
+<div id="mmwrap" class="hud"><svg id="mm" xmlns="http://www.w3.org/2000/svg"></svg></div>
+<div id="hint" class="hud">Rotella o pizzico = zoom · trascina = muovi · clic su componenti, linee e punti <b style="color:#4DA3FF">(i)</b> = spiegazione · passa sulle linee per illuminarle · doppio clic = entra</div>
+<div id="tourlabel"></div><div id="tip"></div><div id="hc"></div>
+<div id="index"><button class="x" id="x-idx">✕</button><div id="idx-list"></div></div>
+<div id="info"><div id="info-grip" title="Trascina per allargare o restringere · doppio clic per ripristinare"></div><button class="x" id="x-info">✕</button><div id="info-sc"><span class="tag"></span><h2></h2><div class="body"></div></div></div>
+<script>/*SCHEMI-DATA*/window.__SCHEMI={"sintassi": [["https://federicovolpe.github.io/ad141-slide/Schemi_animati/cap1/AD141-cap1-1-Basic-Python-Syntax.html", "Sintassi di base"]], "cicli": [["https://federicovolpe.github.io/ad141-slide/Schemi_animati/cap2/AD141-cap2-1-Language-Components.html", "Indentazione, decisioni e cicli"]], "collezioni": [["https://federicovolpe.github.io/ad141-slide/Schemi_animati/cap3/AD141-cap3-1-Collections.html", "Liste, tuple, set, dizionari e ordinamenti"]], "funzioni": [["https://federicovolpe.github.io/ad141-slide/Schemi_animati/cap4/AD141-cap4-1-Functions.html", "Funzioni"]], "moduli": [["https://federicovolpe.github.io/ad141-slide/Schemi_animati/cap5/AD141-cap5-1-Modules.html", "Moduli"]], "classi": [["https://federicovolpe.github.io/ad141-slide/Schemi_animati/cap6/AD141-cap6-1-Classes-in-Python.html", "Classi e oggetti"]], "eccezioni": [["https://federicovolpe.github.io/ad141-slide/Schemi_animati/cap7/AD141-cap7-1-Exceptions.html", "Eccezioni"]], "file": [["https://federicovolpe.github.io/ad141-slide/Schemi_animati/cap8/AD141-cap8-1-Input-and-Output.html", "Stream e file"]], "generatori": [["https://federicovolpe.github.io/ad141-slide/Schemi_animati/cap9/AD141-cap9-1-Data-Structures.html", "Comprehension, generatori e ordinamenti"]], "regex": [["https://federicovolpe.github.io/ad141-slide/Schemi_animati/cap10/AD141-cap10-1-Regular-Expressions.html", "Espressioni regolari"]], "json": [["https://federicovolpe.github.io/ad141-slide/Schemi_animati/cap11/AD141-cap11-1-JSON.html", "JSON"]], "pdb": [["https://federicovolpe.github.io/ad141-slide/Schemi_animati/cap12/AD141-cap12-1-Debugging.html", "Il debugger pdb"]]};document.addEventListener('click',function(e){const a=e.target.closest&&e.target.closest('.schemalink');if(a){e.stopPropagation();location.href=a.getAttribute('data-sl');}},true);</script>
+<script>
+window.__ICONS={"python-logo": "data:image/png;base64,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", "red-hat-logo": "data:image/png;base64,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"};
+
+/* Mappa infinita — MOTORE COMUNE a tutti i corsi: pan/zoom, scene animate a tempo, punti (i), pannello con animazioni.
+   Non contiene nulla di specifico di un corso: titolo, livelli, minimappa e ricerca si personalizzano da M.CFG e dagli hook
+   (M.minimapExtra, M.infoTarget, M.searchExtra) definiti dai file del corso (world/). Vedi docs/NUOVO_CORSO.md. */
+'use strict';
+const NS = 'http://www.w3.org/2000/svg';
+const M = window.M = {
+  W: 6000, H: 4500,
+  C: { red: '#EE0000', green: '#5BC25B', amber: '#F2A33A', blue: '#4DA3FF', grey: '#A9AEB5', card: '#1F2329',
+       border: '#4C5158', ink: '#F1F3F5', dim: '#B7BDC6', bg: '#0D0F12', dark: '#0B0D10', violet: '#B58CFF', teal: '#2EC4B6', coral: '#FF7A7A' },
+  ICON: {}, INFO: {}, projects: {}, scenes: [], sceneById: {}, lods: [], infoPts: [], pendingScenes: [],
+  view: { k: 1, x: 0, y: 0 }, freeze: null,
+};
+/* configurazione di default: il corso la sovrascrive in world/layout.js (Object.assign(M.CFG, {...})) */
+M.CFG = {
+  brand: 'Mappa', subtitle: 'la mappa infinita', docTitle: 'Mappa',          // intestazione in alto a sinistra e <title>
+  root: 'Panoramica',                                                          // prima briciola di pane
+  levels: ['Livello 1 · la panoramica', 'Livello 2 · i progetti', 'Livello 3 · le scene'],
+  homeTitle: 'La panoramica', accent: '#EE0000',
+};
+/* vero se la versione corrente include il capitolo n (mappa completa: sempre vero) */
+M.chOk = n => !M.ver || M.ver.upTo >= n;
+M.INSET = 74; M.shv = () => M.sh - M.INSET; M.cys = () => M.INSET + M.shv() / 2;
+M.SCENE_W = 880; M.SCENE_H = 540;
+const C = M.C;
+
+/* ---------- utilità DOM ---------- */
+function mk(tag, attrs, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  if (attrs) for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+M.mk = mk;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const smooth = (v, a, b) => { const x = clamp((v - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
+const ease = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+M.clamp = clamp; M.smooth = smooth;
+
+function winNorm(t) {
+  if (t == null) return null;
+  if (typeof t === 'number') return [[t, 1e9]];
+  if (typeof t[0] === 'number') return [t];
+  return t;
+}
+function winOp(w, t, f) {
+  if (!w) return 1;
+  let o = 0;
+  for (const [a, b] of w) {
+    const v = clamp((t - a) / f, 0, 1) * (b >= 1e8 ? 1 : clamp((b - t) / f, 0, 1));
+    if (v > o) o = v;
+  }
+  return o;
+}
+function posAt(kf, t) {           // kf = [[t,x,y],...] interpolazione con ease
+  if (t <= kf[0][0]) return [kf[0][1], kf[0][2]];
+  for (let i = 1; i < kf.length; i++) {
+    if (t <= kf[i][0]) {
+      const a = kf[i - 1], b = kf[i], u = ease(clamp((t - a[0]) / Math.max(1e-6, b[0] - a[0]), 0, 1));
+      return [a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
+    }
+  }
+  const l = kf[kf.length - 1]; return [l[1], l[2]];
+}
+
+/* ---------- Scena: contenitore con linea del tempo ---------- */
+class SceneBuilder {
+  constructor(def, g) {
+    this.def = def; this.g = g; this.els = []; this.dur = def.dur || 14;
+    this.infoPts = [];
+  }
+  // registra un elemento: g = gruppo già creato dentro this.g
+  reg(g, o, x, y) {
+    o = o || {};
+    const h = { g, win: winNorm(o.t), f: o.fade == null ? .25 : o.fade, mv: o.mv || null, x: x || 0, y: y || 0,
+                dyn: o.dyn || null, pop: !!o.pop, last: -1, lastTr: '' };
+    if (h.mv) h.mv = h.mv.map(k => [k[0], k[1], k[2]]);
+    this.els.push(h);
+    return h;
+  }
+  update(t) {
+    for (const h of this.els) {
+      const op = winOp(h.win, t, h.f);
+      if (op !== h.last) {
+        h.last = op;
+        if (op <= 0.001) h.g.setAttribute('display', 'none'); else { h.g.removeAttribute('display'); h.g.style.opacity = op; }
+      }
+      if (op <= 0.001) continue;
+      let tr = '';
+      if (h.mv) { const p = posAt(h.mv, t); tr = `translate(${p[0].toFixed(1)},${p[1].toFixed(1)})`; }
+      else tr = `translate(${h.x},${h.y})`;
+      if (h.pop && op < 1) tr += ` scale(${(.7 + .3 * op).toFixed(3)})`;
+      if (tr !== h.lastTr) { h.g.setAttribute('transform', tr); h.lastTr = tr; }
+      if (h.dyn) h.dyn(t, op, h);
+    }
+  }
+
+  /* --- primitive --- */
+  el(x, y, o) { const g = mk('g', null, this.g); const h = this.reg(g, o, x, y); h.g = g; return h; }
+  text(x, y, str, o) {
+    o = o || {};
+    const h = this.el(x, y, o);
+    const lines = String(str).split('\n'), size = o.size || 22, lh = o.lh || 1.28;
+    const t = mk('text', { x: 0, y: 0, 'font-size': size, fill: o.fill || C.ink, 'text-anchor': o.anchor || 'start',
+      'font-weight': o.weight || 400, class: o.mono ? 'mono' : 'sans' }, h.g);
+    t.style.whiteSpace = 'pre';
+    lines.forEach((l, i) => { const s = mk('tspan', { x: 0, dy: i ? size * lh : 0 }, t); s.textContent = l; });
+    h.node = t; return h;
+  }
+  rect(x, y, w, hh, o) {
+    o = o || {};
+    const h = this.el(x, y, o);
+    mk('rect', { x: 0, y: 0, width: w, height: hh, rx: o.r == null ? 16 : o.r, fill: o.fill || C.card, stroke: o.stroke || 'none',
+      'stroke-width': o.sw || 2, 'stroke-dasharray': o.dash ? '12 8' : 'none', opacity: o.opacity == null ? 1 : o.opacity }, h.g);
+    return h;
+  }
+  icon(name, x, y, size, o) {            // centrata su (x,y)
+    o = o || {};
+    const h = this.el(x, y, o);
+    const src = M.ICON[name];
+    if (!src) { mk('rect', { x: -size / 2, y: -size / 2, width: size, height: size, fill: '#552', stroke: C.red }, h.g); mk('text', { 'font-size': 14, fill: '#fff' }, h.g, '?' + name); return h; }
+    const im = mk('image', { href: src, x: -size / 2, y: -size / 2, width: size, height: size, preserveAspectRatio: 'xMidYMid meet' }, h.g);
+    return h;
+  }
+  chip(x, y, str, o) {                   // pillola centrata su (x,y)
+    o = o || {};
+    const size = o.size || 18, w = o.w || Math.ceil(str.length * size * (o.mono ? .6 : .56) + 26), hh = o.h || size + 16;
+    const h = this.el(x, y, o);
+    mk('rect', { x: -w / 2, y: -hh / 2, width: w, height: hh, rx: hh / 2, fill: o.fill || '#14304A', stroke: o.stroke || 'none', 'stroke-width': 2 }, h.g);
+    const t = mk('text', { x: 0, y: size * .35, 'text-anchor': 'middle', 'font-size': size, fill: o.fg || '#CFE4FF', class: o.mono ? 'mono' : 'sans', 'font-weight': o.weight || 600 }, h.g, str);
+    h.w = w; return h;
+  }
+  note(x, y, str, o) {                   // didascalia: bolla scura, x,y = centro in alto
+    o = o || {};
+    const lines = str.split('\n'), size = o.size || 20;
+    const w = o.w || Math.max(...lines.map(l => l.length)) * size * .56 + 36, hh = lines.length * size * 1.3 + 22;
+    const h = this.el(x, y, o);
+    mk('rect', { x: -w / 2, y: 0, width: w, height: hh, rx: 14, fill: 'rgba(11,13,16,.92)', stroke: o.stroke || C.border, 'stroke-width': 2 }, h.g);
+    const t = mk('text', { x: 0, y: 0, 'text-anchor': 'middle', 'font-size': size, fill: o.fg || C.ink, class: 'sans' }, h.g);
+    lines.forEach((l, i) => { const s = mk('tspan', { x: 0, y: 16 + size * .85 + i * size * 1.3 }, t); s.textContent = l; });
+    h.w = w; h.h = hh; return h;
+  }
+  person(x, y, name, o) {                // omino con nome sotto (centrato in x, y = centro testa)
+    o = o || {};
+    const h = this.el(x, y, o), col = o.color || C.blue;
+    mk('circle', { cx: 0, cy: 0, r: 24, fill: col }, h.g);
+    mk('path', { d: 'M-42 62 Q-42 22 0 22 Q42 22 42 62 Z', fill: col, opacity: .85 }, h.g);
+    mk('text', { x: 0, y: 92, 'text-anchor': 'middle', 'font-size': 20, fill: C.ink, 'font-weight': 600, class: 'sans' }, h.g, name || '');
+    return h;
+  }
+  zone(x, y, w, hh, label, o) {          // area tratteggiata (nodo, namespace, cluster...)
+    o = o || {};
+    const h = this.el(x, y, o);
+    mk('rect', { x: 0, y: 0, width: w, height: hh, rx: o.r == null ? 20 : o.r, fill: o.fill || 'rgba(255,255,255,.03)', stroke: o.color || C.border, 'stroke-width': o.sw || 3, 'stroke-dasharray': o.solid ? 'none' : '14 9' }, h.g);
+    if (label) mk('text', { x: 18, y: 30, 'font-size': o.size || 20, fill: o.color || C.grey, 'font-weight': 700, class: 'sans' }, h.g, label);
+    return h;
+  }
+  box(x, y, w, hh, label, o) {           // card con etichetta e icona opzionale
+    o = o || {};
+    const h = this.el(x, y, o);
+    mk('rect', { x: 0, y: 0, width: w, height: hh, rx: 16, fill: o.fill || C.card, stroke: o.stroke || C.border, 'stroke-width': 2.5 }, h.g);
+    let tx = w / 2, anc = 'middle', avail = w - 16;
+    if (o.icon) { const isz = w < 170 ? Math.min(34, hh - 16) : 52, im = mk('image', { href: M.ICON[o.icon] || '', x: 10, y: hh / 2 - isz / 2, width: isz, height: isz, preserveAspectRatio: 'xMidYMid meet' }, h.g); tx = 10 + isz + 8; anc = 'start'; avail = w - tx - 8; }
+    const cls = o.mono ? 'mono' : 'sans', rt = o.mono ? .62 : .56;
+    const fit = (str, sz) => Math.max(10, Math.min(sz, avail / (String(str).length * rt)));
+    const size = fit(label, o.size || 20);
+    if (o.sub) { const ss = fit(o.sub, size * .8);
+                 mk('text', { x: tx, y: hh / 2 - 2, 'text-anchor': anc, 'font-size': size.toFixed(1), fill: o.fg || C.ink, 'font-weight': 700, class: cls }, h.g, label);
+                 mk('text', { x: tx, y: hh / 2 + size + 4, 'text-anchor': anc, 'font-size': ss.toFixed(1), fill: C.dim, class: 'sans' }, h.g, o.sub); }
+    else mk('text', { x: tx, y: hh / 2 + size * .35, 'text-anchor': anc, 'font-size': size.toFixed(1), fill: o.fg || C.ink, 'font-weight': 700, class: cls }, h.g, label);
+    return h;
+  }
+  pod(x, y, name, o) {
+    o = o || {};
+    const h = this.el(x, y, Object.assign({ pop: true }, o));
+    const hg = h.g, pg = o.sc ? mk('g', { transform: `scale(${o.sc})` }, hg) : hg;   // o.sc = scala del pod (animazioni compatte)
+    const rect = mk('rect', { x: -92, y: -38, width: 184, height: 76, rx: 14, fill: '#14231A', stroke: C.green, 'stroke-width': 3 }, pg);
+    // cubo (container)
+    mk('path', { d: 'M-76 -14 L-62 -22 L-48 -14 L-48 2 L-62 10 L-76 2 Z M-76 -14 L-62 -6 L-48 -14 M-62 -6 L-62 10', fill: 'none', stroke: C.blue, 'stroke-width': 2.2, 'stroke-linejoin': 'round' }, pg);
+    mk('text', { x: 16, y: -6, 'text-anchor': 'middle', 'font-size': o.size || 15, fill: C.ink, 'font-weight': 700, class: 'mono' }, pg, name);
+    const stt = mk('text', { x: 16, y: 22, 'text-anchor': 'middle', 'font-size': 13, fill: C.green, 'font-weight': 700, class: 'sans' }, pg, 'Running');
+    const dot = mk('circle', { cx: 78, cy: -22, r: 6, fill: C.green }, pg);
+    const ST = { pending: ['Pending', C.amber, '#2A2110'], creating: ['ContainerCreating', C.blue, '#10243A'], running: ['Running', C.green, '#14231A'],
+      notready: ['Running 0/1', C.amber, '#2A2110'], terminating: ['Terminating', C.grey, '#1E2024'], crash: ['CrashLoopBackOff', C.red, '#2E1212'],
+      oom: ['OOMKilled', C.red, '#2E1212'], completed: ['Completed', C.grey, '#1E2024'], error: ['Error', C.red, '#2E1212'], init: ['Init:0/1', C.blue, '#10243A'] };
+    const states = o.st || [[0, 'running']];
+    let cur = '';
+    const base = h.dyn;
+    h.dyn = (t) => {
+      let s = states[0][1];
+      for (const [ts, ss] of states) if (t >= ts) s = ss;
+      if (s !== cur) { cur = s; const d = ST[s] || ST.running; stt.textContent = d[0]; stt.setAttribute('fill', d[1]); rect.setAttribute('stroke', d[1]); rect.setAttribute('fill', d[2]); dot.setAttribute('fill', d[1]); }
+    };
+    if (o.sub) mk('text', { x: 0, y: 62 * (o.sc || 1), 'text-anchor': 'middle', 'font-size': 15, fill: C.dim, class: 'mono' }, h.g, o.sub);
+    return h;
+  }
+  svc(x, y, name, o) {                   // Service: rombo blu con nome
+    o = o || {};
+    const h = this.el(x, y, Object.assign({ pop: true }, o));
+    mk('path', { d: 'M0 -44 L62 0 L0 44 L-62 0 Z', fill: '#10243A', stroke: C.blue, 'stroke-width': 3 }, h.g);
+    mk('text', { x: 0, y: -4, 'text-anchor': 'middle', 'font-size': 15, fill: C.ink, 'font-weight': 700, class: 'mono' }, h.g, name);
+    mk('text', { x: 0, y: 16, 'text-anchor': 'middle', 'font-size': 12, fill: C.blue, 'font-weight': 700, class: 'sans' }, h.g, o.sub || 'Service');
+    return h;
+  }
+  disk(x, y, label, o) {                 // volume / PV: cilindro
+    o = o || {};
+    const h = this.el(x, y, Object.assign({ pop: true }, o)), col = o.color || C.violet;
+    mk('path', { d: 'M-40 -30 L-40 30 A40 12 0 0 0 40 30 L40 -30', fill: '#1C1530', stroke: col, 'stroke-width': 3 }, h.g);
+    mk('ellipse', { cx: 0, cy: -30, rx: 40, ry: 12, fill: '#2A1F47', stroke: col, 'stroke-width': 3 }, h.g);
+    mk('text', { x: 0, y: 66, 'text-anchor': 'middle', 'font-size': 16, fill: C.ink, 'font-weight': 700, class: 'mono' }, h.g, label || '');
+    return h;
+  }
+  /* freccia animata: arrow(x1,y1,x2,y2,o) oppure arrow([[x,y],...],o). Si disegna a partire da o.t */
+  arrow(a, b, c, d, e) {
+    let pts, o;
+    if (Array.isArray(a)) { pts = a; o = b || {}; } else { pts = [[a, b], [c, d]]; o = e || {}; }
+    o = o || {};
+    const col = o.color || C.grey, w = o.w || 4;
+    const win = winNorm(o.t); const t0 = win ? win[0][0] : 0;
+    const h = this.el(0, 0, Object.assign({}, o, { mv: null }));
+    h.x = 0; h.y = 0;
+    let L = 0; for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    const last = pts[pts.length - 1], prev = pts[pts.length - 2];
+    const ang = Math.atan2(last[1] - prev[1], last[0] - prev[0]);
+    // accorcio la linea per non sovrapporre la punta
+    const hl = 6 + w * 2.6, ex = last[0] - Math.cos(ang) * hl * .6, ey = last[1] - Math.sin(ang) * hl * .6;
+    const dpts = pts.slice(0, -1).concat([[ex, ey]]);
+    const path = mk('path', { d: 'M' + dpts.map(p => p.join(' ')).join(' L'), fill: 'none', stroke: col, 'stroke-width': w, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, h.g);
+    const head = mk('path', { d: `M0 0 L${-hl} ${-hl * .55} L${-hl} ${hl * .55} Z`, fill: col, transform: `translate(${last[0]},${last[1]}) rotate(${ang * 180 / Math.PI})` }, h.g);
+    if (o.label) { const mx = (pts[0][0] + last[0]) / 2, my = (pts[0][1] + last[1]) / 2, ll = Math.hypot(last[0] - pts[0][0], last[1] - pts[0][1]), ls = o.lsize || 17, lf = Math.max(11, Math.min(ls, (ll - 12) / (String(o.label).length * .62))); mk('text', { x: mx, y: my - 10, 'text-anchor': 'middle', 'font-size': lf.toFixed(1), fill: o.lfill || col, 'font-weight': 700, class: 'mono', stroke: '#15181D', 'stroke-width': 5, 'paint-order': 'stroke', 'stroke-linejoin': 'round' }, h.g, o.label); }
+    if (o.dash) { path.setAttribute('stroke-dasharray', '12 9'); head.setAttribute('opacity', 1);
+      h.dyn = (t) => path.setAttribute('stroke-dashoffset', (-t * 30).toFixed(1)); }
+    else {
+      path.setAttribute('stroke-dasharray', L); const dur = Math.max(.35, L / 600);
+      h.dyn = (t) => { const p = clamp((t - t0) / dur, 0, 1); path.setAttribute('stroke-dashoffset', (L * (1 - p)).toFixed(1)); head.setAttribute('opacity', p >= .98 ? 1 : 0); };
+    }
+    return h;
+  }
+  /* pacchetto che viaggia lungo una polilinea; o.t=[a,b]; o.per = periodo (ripete finché dura la finestra) */
+  packet(pts, o) {
+    o = o || {};
+    const win = winNorm(o.t) || [[0, this.dur]]; const a = win[0][0], b = Math.min(win[0][1], this.dur);
+    const per = o.per || (b - a);
+    const h = this.el(0, 0, Object.assign({}, o, { t: win, mv: null, fade: .1 }));
+    const col = o.color || C.amber;
+    const dot = mk('circle', { r: o.r || 9, fill: col, stroke: '#0B0D10', 'stroke-width': 2 }, h.g);
+    if (o.label) mk('text', { x: 0, y: -16, 'text-anchor': 'middle', 'font-size': 15, fill: col, 'font-weight': 700, class: 'mono' }, h.g, o.label);
+    const seg = []; let L = 0;
+    for (let i = 1; i < pts.length; i++) { const l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); seg.push(l); L += l; }
+    h.dyn = (t) => {
+      const u = ((t - a) / per) % 1; let d = ease(u) * L, i = 0;
+      while (i < seg.length - 1 && d > seg[i]) { d -= seg[i]; i++; }
+      const f = seg[i] ? d / seg[i] : 0, p0 = pts[i], p1 = pts[i + 1];
+      h.g.setAttribute('transform', `translate(${p0[0] + (p1[0] - p0[0]) * f},${p0[1] + (p1[1] - p0[1]) * f})`);
+    };
+    h.noTransform = true;
+    // il gruppo si posiziona da solo: evito che update() lo riporti a (0,0)
+    h.mv = null; h.x = 0; h.y = 0;
+    const origUpdate = h.dyn; h.keep = true;
+    return h;
+  }
+  /* documento YAML / file */
+  yaml(x, y, w, hh, lines, o) {
+    o = o || {};
+    const h = this.el(x, y, o);
+    mk('path', { d: `M0 0 L${w - 26} 0 L${w} 26 L${w} ${hh} L0 ${hh} Z`, fill: '#F4F1EA', stroke: '#C9C4B8', 'stroke-width': 2 }, h.g);
+    mk('path', { d: `M${w - 26} 0 L${w - 26} 26 L${w} 26 Z`, fill: '#D8D3C6' }, h.g);
+    mk('text', { x: 14, y: 26, 'font-size': 15, fill: '#7A7468', 'font-weight': 700, class: 'sans' }, h.g, o.title || 'file.yaml');
+    const size = o.size || 16, t = mk('text', { x: 14, y: 50, 'font-size': size, class: 'mono' }, h.g); t.style.whiteSpace = 'pre';
+    lines.forEach((l, i) => { const s = mk('tspan', { x: 14, dy: i ? size * 1.32 : 0, fill: '#2B2A27' }, t); s.textContent = l; });
+    return h;
+  }
+  /* terminale con comandi digitati. script = [{t, cmd, speed, out:[...], end, outDelay}] */
+  term(x, y, w, hh, script, o) {
+    o = o || {};
+    const h = this.el(x, y, o), size = o.size || 19, lh = size * 1.42;
+    mk('rect', { x: 0, y: 0, width: w, height: hh, rx: 14, fill: C.dark, stroke: C.border, 'stroke-width': 2.5 }, h.g);
+    mk('rect', { x: 0, y: 0, width: w, height: 34, rx: 14, fill: '#262A30' }, h.g);
+    mk('rect', { x: 0, y: 20, width: w, height: 14, fill: '#262A30' }, h.g);
+    [C.red, C.amber, C.green].forEach((cc, i) => mk('circle', { cx: 22 + i * 22, cy: 17, r: 6, fill: cc }, h.g));
+    mk('text', { x: w / 2, y: 23, 'text-anchor': 'middle', 'font-size': 14, fill: C.dim, class: 'mono' }, h.g, o.title || 'bash');
+    const maxRows = Math.floor((hh - 56) / lh);
+    const rows = script.map(e => {
+      const cmd = mk('text', { x: 18, y: 0, 'font-size': size, class: 'mono' }, h.g); cmd.style.whiteSpace = 'pre';
+      const pr = mk('tspan', { fill: C.green }, cmd, e.prompt || '$ '); const cm = mk('tspan', { fill: '#FFFFFF' }, cmd);
+      const cur = mk('tspan', { fill: C.amber }, cmd);
+      const outs = (e.out || []).map(s => {
+        let col = C.grey, txt = s; const m = /^!([rgabd]) /.exec(s);
+        if (m) { col = { r: '#FF7A7A', g: C.green, a: C.amber, b: C.blue, d: C.dim }[m[1]]; txt = s.slice(3); }
+        const tt = mk('text', { x: 18, y: 0, 'font-size': size, fill: col, class: 'mono' }, h.g, txt); tt.style.whiteSpace = 'pre'; return tt;
+      });
+      cmd.setAttribute('display', 'none'); outs.forEach(n => n.setAttribute('display', 'none'));
+      return { e, cmd, cm, cur, outs, speed: e.speed || 16, te: (e.t || 0) + (e.cmd || '').length / (e.speed || 16) };
+    });
+    h.dyn = (t) => {
+      const vis = rows.filter(r => t >= (r.e.t || 0) && t < (r.e.end == null ? 1e9 : r.e.end));
+      const items = [];
+      for (const r of vis) {
+        items.push({ node: r.cmd, r, type: 'cmd' });
+        const od = r.e.outDelay == null ? .45 : r.e.outDelay, os = r.e.outStep == null ? .14 : r.e.outStep;
+        r.outs.forEach((n, i) => { if (t >= r.te + od + i * os) items.push({ node: n, type: 'out' }); });
+      }
+      const skip = Math.max(0, items.length - maxRows);
+      rows.forEach(r => { r.cmd.setAttribute('display', 'none'); r.outs.forEach(n => n.setAttribute('display', 'none')); });
+      items.slice(skip).forEach((it, i) => {
+        it.node.removeAttribute('display'); it.node.setAttribute('y', 54 + size + i * lh);
+        if (it.type === 'cmd') {
+          const r = it.r, n = clamp(Math.floor((t - (r.e.t || 0)) * r.speed), 0, (r.e.cmd || '').length);
+          r.cm.textContent = (r.e.cmd || '').slice(0, n);
+          r.cur.textContent = (n < (r.e.cmd || '').length || (Math.floor(t * 2) % 2 === 0 && t < r.te + 1.2 && !r.outs.length) || (n < (r.e.cmd||'').length)) ? '▌' : (Math.floor(t * 2) % 2 === 0 && !r.outs.length ? '▌' : '');
+        }
+      });
+    };
+    return h;
+  }
+  /* punto (i): key -> M.INFO[scene.id+':'+key] */
+  info(x, y, key, o) {
+    const gk = this.def.id + ':' + key;
+    M.addInfoPoint(this.def.x + x, this.def.y + y, gk, Object.assign({ kmin: .8 }, o || {}));
+  }
+}
+M.SceneBuilder = SceneBuilder;
+
+/* ---------- registrazione ---------- */
+M.project = function (p) { M.projects[p.id] = Object.assign({ scenes: [] }, p); };
+M.ver = window.__MAPPA || null;                       // configurazione della versione (iniettata dal build); null = mappa completa
+M.allSceneIds = [];
+M.sceneOk = id => !M.ver || (M.ver.sceneChapter[id] || 0) <= M.ver.upTo;   // scena senza capitolo in manifest.json = sempre visibile
+M.scene = function (def) {
+  M.allSceneIds.push(def.id);
+  if (M.ver && M.ver.sceneChapter[def.id] == null) console.warn('Scena senza capitolo in manifest.json:', def.id);
+  M.pendingScenes.push(def);
+};
+M.info = function (key, obj) { M.INFO[key] = obj; };
+M.sceneInfo = function (sceneId, obj) { for (const k in obj) M.INFO[sceneId + ':' + k] = obj[k]; };
+
+/* ---------- punti (i) ---------- */
+M.addInfoPoint = function (x, y, key, o) {
+  o = o || {};
+  const g = mk('g', { class: 'ipt', 'data-info': key }, M.layerInfo);
+  mk('circle', { r: 30, fill: 'transparent' }, g);
+  mk('circle', { r: 17, class: 'ipt-ring', fill: 'none', stroke: o.color || '#4DA3FF', 'stroke-width': 2 }, g);
+  mk('circle', { r: 13, fill: o.color || '#4DA3FF' }, g);
+  mk('text', { x: 0, y: 6.5, 'text-anchor': 'middle', 'font-size': 19, 'font-weight': 800, fill: '#0B0D10', class: 'serif' }, g, 'i');
+  M.infoPts.push({ g, x, y, kmin: o.kmin == null ? 0 : o.kmin, kmax: o.kmax == null ? 99 : o.kmax });
+};
+
+/* testo che sta nel suo riquadro: se è troppo largo va a capo (max maxLines righe) e poi rimpicciolisce.
+   Stima della larghezza = n. caratteri * size * ratio (sans bold ≈ .6, mono ≈ .62): non dipende dal rendering. Retrocompatibile. */
+M.fitLines = function (parent, text, o) {
+  const mkT = (str, y, size) => {
+    const t = mk('text', { x: o.x, y, 'font-size': size.toFixed(1), 'font-weight': o.weight, 'text-anchor': o.anchor, fill: o.fill, class: o.cls }, parent, str);
+    return t;
+  };
+  const w = (str, size) => str.length * size * o.ratio;
+  let lines = [text], size = o.size;
+  if (w(text, size) > o.maxW && (o.maxLines || 1) > 1) {
+    const words = text.split(' '); let best = null;
+    for (let i = 1; i < words.length; i++) {
+      const a = words.slice(0, i).join(' '), b = words.slice(i).join(' '), m = Math.max(a.length, b.length);
+      if (!best || m < best.m) best = { a, b, m };
+    }
+    if (best) lines = [best.a, best.b];
+  }
+  const longest = Math.max(...lines.map(l => l.length));
+  if (longest * size * o.ratio > o.maxW) size = Math.max(14, o.maxW / (longest * o.ratio));
+  const lh = (o.lh || 1.15) * size;
+  const y0 = lines.length > 1 && o.up ? o.y - lh * .55 : o.y - (lines.length > 1 ? lh * .3 : 0);
+  lines.forEach((l, i) => mkT(l, y0 + i * lh, size));
+};
+
+/* ---------- LOD ---------- */
+M.lod = function (g, fn) { M.lods.push({ g, fn, last: -1 }); };
+M.applyLod = function () {
+  const k = M.view.k;
+  for (const l of M.lods) {
+    const o = l.fn(k);
+    if (Math.abs(o - l.last) > .01) { l.last = o; if (o <= .01) l.g.setAttribute('display', 'none'); else { l.g.removeAttribute('display'); l.g.style.opacity = o; } }
+  }
+  for (const p of M.infoPts) {
+    const vis = k >= p.kmin && k <= p.kmax && inView(p.x, p.y);
+    const s = 1 / k;
+    if (vis) { p.g.removeAttribute('display'); p.g.setAttribute('transform', `translate(${p.x},${p.y}) scale(${s})`); } else p.g.setAttribute('display', 'none');
+  }
+};
+function inView(x, y) {
+  const v = M.view, sx = x * v.k + v.x, sy = y * v.k + v.y;
+  return sx > -40 && sy > -40 && sx < M.sw + 40 && sy < M.sh + 40;
+}
+
+/* ---------- costruzione del mondo ---------- */
+M.buildScenes = function () {
+  // le scene di un progetto si dispongono dall'alto a sinistra anche quando alcune sono nascoste in questa versione
+  const perProj = {};
+  for (const d of M.pendingScenes) if (d.slot != null && M.sceneOk(d.id)) (perProj[d.project] = perProj[d.project] || []).push(d);
+  for (const id in perProj) perProj[id].sort((a, b) => a.slot - b.slot).forEach((d, i) => { d.slot = i; });
+  for (const def of M.pendingScenes) {
+    if (!M.sceneOk(def.id)) continue;                  // scena di un capitolo successivo: non compare in questa versione
+    const P = M.projects[def.project] || { scenes: [], color: C.blue, x: 0, y: 0 };
+    if (def.x == null) {
+      const slot = def.slot || 0, col = slot % 2, row = Math.floor(slot / 2);
+      def.x = P.x + 40 + col * (M.SCENE_W + 40); def.y = P.y + 190 + row * (M.SCENE_H + 40);
+    }
+    def.color = def.color || P.color;
+    const root = mk('g', { class: 'scene', 'data-scene': def.id, transform: `translate(${def.x},${def.y})` }, M.layerScenes);
+    mk('rect', { x: 0, y: 0, width: M.SCENE_W, height: M.SCENE_H, rx: 26, fill: '#13161B', stroke: def.color, 'stroke-width': 4 }, root);
+    const content = mk('g', null, root);
+    const tg = mk('g', { class: 'clk', 'data-fly': 's:' + def.id }, content);   // clic sul titolo = zoom su questa scena
+    mk('rect', { x: 0, y: 0, width: M.SCENE_W - 80, height: def.sub ? 100 : 72, fill: 'transparent' }, tg);
+    M.fitLines(tg, def.title, { x: 28, y: 52, size: 34, weight: 800, fill: C.ink, cls: 'sans', ratio: .6, maxW: M.SCENE_W - 112, maxLines: 1 });
+    if (def.sub) M.fitLines(tg, def.sub, { x: 28, y: 84, size: 21, fill: def.color, cls: 'mono', ratio: .62, maxW: M.SCENE_W - 112, maxLines: 1 });
+    /*SCHEMI-BEG*/
+    if (window.__SCHEMI && window.__SCHEMI[def.id]) { const s = window.__SCHEMI[def.id][0], w = 250;
+      const a = mk('g', { class: 'clk schemalink', 'data-sl': s[0], transform: `translate(${M.SCENE_W - 90 - w},8)` }, content);
+      mk('rect', { x: 0, y: 0, width: w, height: 26, rx: 13, fill: '#0B1220', stroke: def.color, 'stroke-width': 2 }, a);
+      mk('text', { x: w / 2, y: 18, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 700, fill: C.ink, class: 'sans' }, a, '▶ Schema animato'); }
+    /*SCHEMI-END*/
+    const S = new SceneBuilder(def, mk('g', null, content));
+    def.S = S; def.root = root; def.content = content;
+    // barra di avanzamento dell'animazione (in basso)
+    mk('rect', { x: 28, y: M.SCENE_H - 12, width: M.SCENE_W - 56, height: 5, rx: 2.5, fill: '#262A30' }, content);
+    def.bar = mk('rect', { x: 28, y: M.SCENE_H - 12, width: 0, height: 5, rx: 2.5, fill: def.color, opacity: .9 }, content);
+    try { def.build(S); } catch (e) { console.error('Scena ' + def.id, e); mk('text', { x: 40, y: 200, fill: '#f66', 'font-size': 24 }, content, 'ERRORE: ' + e.message); }
+    // titolo gigante per la vista lontana
+    const far = mk('g', { class: 'clk', 'data-fly': 's:' + def.id }, root);
+    mk('rect', { x: 0, y: 0, width: M.SCENE_W, height: M.SCENE_H, rx: 26, fill: '#13161B', opacity: .93 }, far);
+    M.fitLines(far, def.title, { x: M.SCENE_W / 2, y: M.SCENE_H / 2 - 10, anchor: 'middle', size: 66, weight: 800, fill: C.ink, cls: 'sans', ratio: .6, maxW: M.SCENE_W - 70, maxLines: 2, lh: 1.12, up: !!def.sub });
+    if (def.sub) M.fitLines(far, def.sub, { x: M.SCENE_W / 2, y: M.SCENE_H / 2 + (def.title.length > 20 ? 96 : 60), anchor: 'middle', size: 40, fill: def.color, cls: 'mono', ratio: .62, maxW: M.SCENE_W - 70, maxLines: 1 });
+    M.lod(far, k => 1 - smooth(k, .16, .30));
+    M.lod(content, k => smooth(k, .10, .22) * 0 + 1);
+    M.scenes.push(def); M.sceneById[def.id] = def; if (P.scenes) P.scenes.push(def);
+    M.addInfoPoint(def.x + M.SCENE_W - 34, def.y + 34, def.id + ':_main', { kmin: .38, color: def.color });
+  }
+  M.pendingScenes = [];
+};
+
+/* ---------- vista, pan/zoom ---------- */
+M.setView = function (k, x, y) {
+  const v = M.view; v.k = k; v.x = x; v.y = y;
+  M.worldG.setAttribute('transform', `translate(${x.toFixed(2)},${y.toFixed(2)}) scale(${k.toFixed(5)})`);
+  M.viewDirty = true;
+};
+M.fitView = function () {
+  const k = Math.min(M.sw / M.W, M.shv() / M.H) * .97;
+  return { k, x: (M.sw - M.W * k) / 2, y: M.INSET + (M.shv() - M.H * k) / 2 };
+};
+M.zoomAt = function (px, py, f) {
+  const v = M.view, kmin = M.fit.k * .6, kmax = 9;
+  const nk = clamp(v.k * f, kmin, kmax), r = nk / v.k;
+  M.setView(nk, px - (px - v.x) * r, py - (py - v.y) * r);
+};
+M.flyTo = function (r, o) {       // r = {x,y,w,h} in coordinate mondo
+  o = o || {};
+  const pad = o.pad || .9, kk = Math.min(M.sw / r.w, M.shv() / r.h) * pad;
+  const k1 = clamp(kk, M.fit.k * .6, 9), cx = r.x + r.w / 2, cy = r.y + r.h / 2;
+  const v = M.view, c0x = (M.sw / 2 - v.x) / v.k, c0y = (M.cys() - v.y) / v.k;
+  if (o.instant) { M.setView(k1, M.sw / 2 - cx * k1, M.cys() - cy * k1); return; }
+  const dist = Math.hypot(cx - c0x, cy - c0y) * Math.min(v.k, k1), dk = Math.abs(Math.log(k1 / v.k));
+  const dur = clamp(.7 + dist / 1800 + dk * .35, .8, 2.4) * 1000;
+  M.anim = { t0: performance.now(), dur, k0: v.k, k1, c0x, c0y, cx, cy, done: o.done };
+};
+M.flyScene = function (id, o) { const s = M.sceneById[id]; if (s) M.flyTo({ x: s.x - 20, y: s.y - 20, w: M.SCENE_W + 40, h: M.SCENE_H + 40 }, o); };
+M.flyProject = function (id, o) { const p = M.projects[id]; if (p) M.flyTo({ x: p.x - 20, y: p.y - 20, w: p.w + 40, h: p.h + 40 }, o); };
+M.flyHome = function (o) { const f = M.fitView(); M.flyTo({ x: 0, y: 0, w: M.W, h: M.H }, Object.assign({ pad: .97 }, o)); };
+
+M.stepAnim = function (now) {
+  const a = M.anim; if (!a) return;
+  const u = clamp((now - a.t0) / a.dur, 0, 1), e = ease(u);
+  const k = Math.exp(Math.log(a.k0) + (Math.log(a.k1) - Math.log(a.k0)) * e);
+  const cx = a.c0x + (a.cx - a.c0x) * e, cy = a.c0y + (a.cy - a.c0y) * e;
+  M.setView(k, M.sw / 2 - cx * k, M.cys() - cy * k);
+  if (u >= 1) { M.anim = null; if (a.done) a.done(); }
+};
+
+/* ---------- versioni: elimina le spiegazioni di scene e progetti non presenti ---------- */
+M.pruneInfo = function () {
+  if (!M.ver) return;
+  const hidden = new Set(M.allSceneIds.filter(id => !M.sceneOk(id)));
+  const linkOk = new Set((M.links || []).map(l => 'link:' + l.id));
+  for (const k of Object.keys(M.INFO)) {
+    const a = k.split(':')[0];
+    if ((hidden.has(a)) || (a === 'proj' && !M.projects[k.slice(5)]) || (a === 'link' && !linkOk.has(k))) { delete M.INFO[k]; delete M.animFor[k]; }
+  }
+  for (const k of Object.keys(M.animFor)) if (hidden.has(k.split(':')[0])) delete M.animFor[k];
+};
+
+/* ---------- pannello informazioni ---------- */
+M.ANIM = {}; M.animFor = {};
+M.mountAnim = function (anim, key) {
+  const wrap = document.createElement('div'); wrap.className = 'pawrap';
+  const sv = mk('svg', { viewBox: `0 0 ${anim.w} ${anim.h}`, class: 'pa' }); wrap.appendChild(sv);
+  const bar = document.createElement('div'); bar.className = 'pbar'; const fill = document.createElement('i'); bar.appendChild(fill); wrap.appendChild(bar);
+  const S = new SceneBuilder({ id: 'pa:' + key, x: 0, y: 0, dur: anim.dur }, mk('g', null, sv));
+  try { anim.build(S); } catch (err) { console.error('anim ' + key, err); }
+  wrap._pa = { S, t0: performance.now(), fill, sv, w: anim.w, h: anim.h, fitted: false }; return wrap;
+};
+M.fitPA = function (pa) {                                // allarga il viewBox se qualcosa esce dall'area (resta quello originale se tutto è dentro)
+  pa.fitted = true;
+  try {
+    pa.S.update(Math.max(0, pa.S.dur - 1));
+    const b = pa.sv.firstChild.getBBox(), m = 8;
+    const x0 = Math.min(0, Math.floor(b.x - m)), y0 = Math.min(0, Math.floor(b.y - m));
+    const x1 = Math.max(pa.w, Math.ceil(b.x + b.width + m)), y1 = Math.max(pa.h, Math.ceil(b.y + b.height + m));
+    if (x0 < 0 || y0 < 0 || x1 > pa.w || y1 > pa.h) pa.sv.setAttribute('viewBox', `${x0} ${y0} ${x1 - x0} ${y1 - y0}`);
+  } catch (e) { /* getBBox non disponibile: resta il viewBox originale */ }
+};
+M.stepPA = function (pa, now) {                           // aggiorna animazione e barra di avanzamento
+  if (!pa.fitted) M.fitPA(pa);
+  const t = M.freeze != null ? M.freeze : ((now - pa.t0) / 1000) % pa.S.dur;
+  pa.S.update(t); pa.fill.style.width = (100 * Math.min(1, t / pa.S.dur)).toFixed(1) + '%';
+};
+M.openInfo = function (key) {
+  const d = M.INFO[key]; if (!d) { console.warn('info mancante', key); return; }
+  const an = d.anim || (M.animFor && M.animFor[key]) || null;
+  const p = document.getElementById('info');
+  p.querySelector('.tag').textContent = d.tag || '';
+  p.querySelector('.tag').style.background = d.color || '#4DA3FF';
+  p.querySelector('h2').textContent = d.title;
+  let html = d.html || '';
+  if (d.cmd) html += '<pre>' + d.cmd.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</pre>';
+  if (d.ref) html += '<p class="ref">Nel corso: ' + d.ref + '</p>';
+  if (d.extra) html += d.extra;
+  if (M.videoHtml) html += M.videoHtml(key);                  // video riassuntivi (core/videos.js, opzionale)
+  const body = p.querySelector('.body'); body.innerHTML = html; M.panelAnim = null;
+  if (an) { const sv = M.mountAnim(an, key); body.insertBefore(sv, body.firstChild); M.panelAnim = sv._pa; }
+  p.classList.toggle('wide', !!an);
+  p.classList.add('open'); document.getElementById('info-sc').scrollTop = 0;
+  M.openKey = key;
+};
+M.closeInfo = function () { document.getElementById('info').classList.remove('open'); M.openKey = null; M.panelAnim = null; if (M.clearApp) M.clearApp(); };
+
+/* ---------- loop di animazione ---------- */
+M.activeScenes = function () {
+  const v = M.view, out = [];
+  if (v.k < .12) return out;
+  for (const s of M.scenes) {
+    const sx = s.x * v.k + v.x, sy = s.y * v.k + v.y, ex = sx + M.SCENE_W * v.k, ey = sy + M.SCENE_H * v.k;
+    if (ex > -50 && ey > -50 && sx < M.sw + 50 && sy < M.sh + 50) out.push(s);
+  }
+  return out;
+};
+M.frame = function (now) {
+  requestAnimationFrame(M.frame);
+  M.stepAnim(now);
+  if (M.viewDirty) { M.applyLod(); M.viewDirty = false; M.updateHud(); }
+  M.tick = (M.tick || 0) + 1;
+  if (M.hoverAnim) M.stepPA(M.hoverAnim, now);
+  if (M.panelAnim && M.openKey) M.stepPA(M.panelAnim, now);
+  const act = M.activeScenes();
+  const skip = act.length > 8 && (M.tick & 1);
+  if (!skip) {
+    for (const s of act) {
+      const t = M.freeze != null ? M.freeze : ((now / 1000 + (s.phase || 0)) % s.S.dur);
+      s.S.update(t);
+      if (s.bar) s.bar.setAttribute('width', ((M.SCENE_W - 56) * Math.min(1, t / s.S.dur)).toFixed(1));
+    }
+    if (M.infraTick) M.infraTick(now / 1000);
+  }
+};
+
+/* ---------- avvio ---------- */
+M.init = function () {
+  const svg = M.svg = document.getElementById('map');
+  M.sw = svg.clientWidth; M.sh = svg.clientHeight;
+  const defs = mk('defs', null, svg);
+  M.worldG = mk('g', { id: 'world' }, svg);
+  M.layerBack = mk('g', null, M.worldG); M.layerScenes = mk('g', null, M.worldG);
+  M.layerFront = mk('g', null, M.worldG); M.layerInfo = mk('g', null, M.worldG);
+  M.defs = defs;
+  M.fit = M.fitView();
+  if (M.buildWorld) M.buildWorld();
+  M.buildScenes();
+  M.scenes.forEach((s, i) => { s.phase = 0; });
+  M.setView(M.fit.k, M.fit.x, M.fit.y);
+  M.pruneInfo();
+  M.bindInput(); M.buildUI(); if (M.buildSearch) M.buildSearch(); if (M.bindPanel) M.bindPanel(); if (M.bindVideos) M.bindVideos();
+  M.applyLod(); requestAnimationFrame(M.frame);
+  const q = new URLSearchParams(location.hash.slice(1));
+  if (q.get('t') != null) M.freeze = parseFloat(q.get('t'));
+  if (q.get('s')) M.flyScene(q.get('s'), { instant: true, pad: parseFloat(q.get('pad') || .95) });
+  else if (q.get('p')) M.flyProject(q.get('p'), { instant: true });
+  else if (q.get('z')) { const z = q.get('z').split(','); M.setView(parseFloat(z[0]), parseFloat(z[1]), parseFloat(z[2])); }
+  if (q.get('i')) M.openInfo(q.get('i'));
+  M.viewDirty = true;
+};
+window.addEventListener('resize', () => { if (!M.svg) return; M.sw = M.svg.clientWidth; M.sh = M.svg.clientHeight; M.fit = M.fitView(); M.viewDirty = true; });
+
+/* Input (mouse/touch/tastiera), HUD, indice, tour, minimappa */
+'use strict';
+(function () {
+  const C = M.C, mk = M.mk, clamp = M.clamp;
+
+  M.showHover = function (key, e) {
+    const hc = document.getElementById('hc'), an = M.ANIM[key]; if (!an) return;
+    if (M.hoverKey !== key) {
+      hc.innerHTML = '<div class="ht"><small>Passa il mouse · clic per la spiegazione</small>' + an.title + '</div>';
+      const sv = M.mountAnim(an, 'hover:' + key); hc.appendChild(sv); M.hoverAnim = sv._pa; M.hoverKey = key;
+    }
+    hc.style.display = 'block';
+    const w = hc.offsetWidth, h = hc.offsetHeight;
+    hc.style.left = Math.max(8, Math.min(e.clientX + 24, innerWidth - w - 8)) + 'px';
+    hc.style.top = Math.max(8, Math.min(e.clientY - 40, innerHeight - h - 8)) + 'px';
+  };
+  M.hideHover = function () { if (!M.hoverKey) return; document.getElementById('hc').style.display = 'none'; M.hoverAnim = null; M.hoverKey = null; };
+  M.bindInput = function () {
+    const svg = M.svg, ptrs = new Map();
+    let downT = null, moved = 0, startT = 0, pinch0 = null;
+    svg.addEventListener('wheel', e => {
+      e.preventDefault(); M.anim = null; M.stopTour && M.stopTour();
+      const f = Math.exp(-e.deltaY * (e.ctrlKey ? .012 : (e.deltaMode === 1 ? .05 : .0017)));
+      const r = svg.getBoundingClientRect(); M.zoomAt(e.clientX - r.left, e.clientY - r.top, f);
+    }, { passive: false });
+    svg.addEventListener('pointerdown', e => {
+      downT = e.target; svg.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      M.anim = null; M.stopTour && M.stopTour(); moved = 0; startT = performance.now();
+      if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = { d: Math.hypot(a.x - b.x, a.y - b.y), k: M.view.k }; }
+      svg.classList.add('grab');
+    });
+    svg.addEventListener('pointermove', e => {
+      const p = ptrs.get(e.pointerId); if (!p) return;
+      const dx = e.clientX - p.x, dy = e.clientY - p.y; moved += Math.abs(dx) + Math.abs(dy);
+      p.x = e.clientX; p.y = e.clientY;
+      if (ptrs.size === 1) { M.setView(M.view.k, M.view.x + dx, M.view.y + dy); }
+      else if (ptrs.size === 2 && pinch0) {
+        const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y), r = svg.getBoundingClientRect();
+        const cx = (a.x + b.x) / 2 - r.left, cy = (a.y + b.y) / 2 - r.top;
+        M.zoomAt(cx, cy, (pinch0.k * d / pinch0.d) / M.view.k);
+        M.setView(M.view.k, M.view.x + dx / 2, M.view.y + dy / 2);
+      }
+    });
+    const up = e => {
+      const had = ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch0 = null;
+      if (!ptrs.size) svg.classList.remove('grab');
+      if (had && moved < 6 && performance.now() - startT < 500) {
+        const t = downT && downT.closest && downT.closest('[data-info]');
+        const fl = downT && downT.closest && downT.closest('[data-fly]');
+        if (fl && !t) { M.stopTour && M.stopTour(); const v = fl.getAttribute('data-fly'); if (v[0] === 'p') M.flyProject(v.slice(2)); else if (v[0] === 's') M.flyScene(v.slice(2)); else { const [x, y, w, h] = v.slice(2).split(',').map(Number); M.flyTo({ x: x - 20, y: y - 20, w: w + 40, h: h + 40 }); } return; }
+        if (t) { M.openInfo(t.getAttribute('data-info')); return; }
+        const pd = downT && downT.closest && downT.closest('[data-pod]');
+        if (pd && M.selectPod) { M.selectPod(pd.getAttribute('data-pod')); return; }
+        const vl = downT && downT.closest && downT.closest('[data-sel]');
+        if (vl && !t && M.selectExtra) { M.selectExtra(vl.getAttribute('data-sel')); return; }
+        if (!t && !pd && !vl && M.selApp) { M.clearApp(); M.closeInfo(); }
+      }
+    };
+    svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
+    svg.addEventListener('dblclick', e => {
+      const s = e.target.closest && e.target.closest('[data-scene]'), p = e.target.closest && e.target.closest('[data-project]');
+      if (s && M.view.k < 1.6) M.flyScene(s.getAttribute('data-scene'));
+      else if (p && M.view.k < .9) M.flyProject(p.getAttribute('data-project'));
+      else if (M.view.k > 1.6) M.flyHome();
+      else M.zoomAt(e.clientX - svg.getBoundingClientRect().left, e.clientY - svg.getBoundingClientRect().top, 2);
+    });
+    // tooltip al passaggio del mouse sui punti (i) e sui pod
+    const tip = document.getElementById('tip');
+    const tipFor = t => {
+      if (!t || !t.closest) return null;
+      const an = t.closest('[data-anim]'); if (an) return { anim: an.getAttribute('data-anim') };
+      const i = t.closest('[data-info]'); if (i) { const d = M.INFO[i.getAttribute('data-info')]; return d ? { tag: d.tag, title: d.title } : null; }
+      const p = t.closest('[data-pod]'); if (p && M.APPS) { const [ap, nm] = p.getAttribute('data-pod').split(':'); const app = M.APPS.find(x => x.id === ap); return { tag: 'Pod · clic per vedere l\'applicazione', title: nm + ' (' + (app ? app.name : ap) + ')' }; }
+      const vv = t.closest('[data-sel]'); if (vv) return { tag: vv.getAttribute('data-tag') || '', title: vv.getAttribute('data-tt') || '' };
+      return null;
+    };
+    svg.addEventListener('pointermove', e => {
+      if (e.buttons || e.pointerType === 'touch') { tip.style.display = 'none'; M.hideHover(); return; }
+      const d = tipFor(e.target);
+      if (!d) { tip.style.display = 'none'; M.hideHover(); return; }
+      if (d.anim) { tip.style.display = 'none'; M.showHover(d.anim, e); return; }
+      M.hideHover();
+      tip.innerHTML = (d.tag ? '<small>' + d.tag + '</small>' : '') + d.title;
+      tip.style.display = 'block';
+      const w = tip.offsetWidth, h = tip.offsetHeight;
+      tip.style.left = Math.min(e.clientX + 16, innerWidth - w - 8) + 'px';
+      tip.style.top = (e.clientY + 22 + h > innerHeight ? e.clientY - h - 14 : e.clientY + 22) + 'px';
+    });
+    svg.addEventListener('pointerleave', () => { tip.style.display = 'none'; M.hideHover(); });
+    window.addEventListener('keydown', e => {
+      if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;     // si sta scrivendo (ricerca): niente scorciatoie della mappa
+      if (e.key === 'Escape') { if (M.openKey) M.closeInfo(); else if (M.touring) M.stopTour(); else M.flyHome(); return; }
+      const st = 90; M.anim = null;
+      if (e.key === 'ArrowLeft') M.setView(M.view.k, M.view.x + st, M.view.y);
+      else if (e.key === 'ArrowRight') M.setView(M.view.k, M.view.x - st, M.view.y);
+      else if (e.key === 'ArrowUp') M.setView(M.view.k, M.view.x, M.view.y + st);
+      else if (e.key === 'ArrowDown') M.setView(M.view.k, M.view.x, M.view.y - st);
+      else if (e.key === '+' || e.key === '=') M.zoomAt(M.sw / 2, M.cys(), 1.3);
+      else if (e.key === '-') M.zoomAt(M.sw / 2, M.cys(), 1 / 1.3);
+      else if (e.key === '0' || e.key === 'Home') M.flyHome();
+    });
+  };
+
+  /* ---- HUD: livello e briciole di pane ---- */
+  M.updateHud = function () {
+    const v = M.view, cx = (M.sw / 2 - v.x) / v.k, cy = (M.cys() - v.y) / v.k;
+    let crumb = [M.CFG.root];
+    for (const id in M.projects) {
+      const p = M.projects[id];
+      if (cx >= p.x && cx <= p.x + p.w && cy >= p.y && cy <= p.y + p.h && v.k > .3) {
+        crumb.push(p.name);
+        for (const s of p.scenes) if (cx >= s.x && cx <= s.x + M.SCENE_W && cy >= s.y && cy <= s.y + M.SCENE_H && v.k > .55) crumb.push(s.title);
+      }
+    }
+    const lvl = v.k < .45 ? M.CFG.levels[0] : v.k < 1 ? M.CFG.levels[1] : M.CFG.levels[2];
+    const el = document.getElementById('crumb'); if (el) el.innerHTML = crumb.map((c, i) => `<span class="${i === crumb.length - 1 ? 'cur' : ''}">${c}</span>`).join(' › ');
+    const lv = document.getElementById('lvl'); if (lv) lv.textContent = lvl + ' · ×' + (v.k / M.fit.k).toFixed(1);
+    if (M.mmView) {
+      const s = M.mmScale;
+      M.mmView.setAttribute('x', (-v.x / v.k) * s); M.mmView.setAttribute('y', (-v.y / v.k) * s);
+      M.mmView.setAttribute('width', M.sw / v.k * s); M.mmView.setAttribute('height', M.sh / v.k * s);
+    }
+  };
+
+  /* ---- Tour guidato ---- */
+  M.tourStops = function () {
+    const stops = [{ home: true, ms: 4500, title: M.CFG.homeTitle }];
+    for (const id in M.projects) {
+      const p = M.projects[id]; stops.push({ project: id, ms: 3200, title: p.name });
+      for (const s of p.scenes) stops.push({ scene: s.id, ms: 9000, title: s.title });
+    }
+    stops.push({ home: true, ms: 3000, title: 'Fine' });
+    return stops;
+  };
+  M.startTour = function () {
+    M.touring = true; document.body.classList.add('touring'); M.closeInfo();
+    const stops = M.tourStops(); let i = 0;
+    const go = () => {
+      if (!M.touring) return;
+      if (i >= stops.length) { M.stopTour(); return; }
+      const s = stops[i++];
+      const done = () => { M.tourTimer = setTimeout(go, s.ms); };
+      document.getElementById('tourlabel').textContent = s.title;
+      if (s.home) M.flyHome({ done }); else if (s.project) M.flyProject(s.project, { done }); else M.flyScene(s.scene, { done });
+    };
+    go();
+  };
+  M.stopTour = function () { if (!M.touring) return; M.touring = false; clearTimeout(M.tourTimer); document.body.classList.remove('touring'); };
+
+  /* ---- pannello laterale: si allarga e si restringe trascinando il bordo sinistro ---- */
+  const PANEL_MIN = 340, PANEL_KEY = 'mappa.infow';
+  M.bindPanel = function () {
+    const p = document.getElementById('info'), grip = document.getElementById('info-grip');
+    const maxW = () => Math.max(PANEL_MIN, Math.min(1200, innerWidth - 120));
+    const setW = w => { if (w == null) p.style.removeProperty('--infow'); else p.style.setProperty('--infow', Math.round(clamp(w, PANEL_MIN, maxW())) + 'px'); };
+    try { const w = parseFloat(localStorage.getItem(PANEL_KEY)); if (w) setW(w); } catch (e) {}
+    const pw = parseFloat(new URLSearchParams(location.hash.slice(1)).get('pw')); if (pw) setW(pw);   // #pw=larghezza: per le prove
+    let drag = false;
+    grip.addEventListener('pointerdown', e => { drag = true; grip.setPointerCapture(e.pointerId); document.body.classList.add('resizing'); e.preventDefault(); });
+    grip.addEventListener('pointermove', e => { if (drag) setW(innerWidth - e.clientX); });
+    const end = e => { if (!drag) return; drag = false; document.body.classList.remove('resizing');
+      try { const w = parseFloat(p.style.getPropertyValue('--infow')); if (w) localStorage.setItem(PANEL_KEY, w); } catch (er) {} };
+    grip.addEventListener('pointerup', end); grip.addEventListener('pointercancel', end);
+    grip.addEventListener('dblclick', () => { setW(null); try { localStorage.removeItem(PANEL_KEY); } catch (e) {} });
+    window.addEventListener('resize', () => { const w = parseFloat(p.style.getPropertyValue('--infow')); if (w) setW(w); });
+  };
+
+  /* ---- UI ---- */
+  M.buildUI = function () {
+    const $ = id => document.getElementById(id);
+    $('b-home').onclick = () => { M.stopTour(); M.flyHome(); };
+    $('b-lnk').onclick = () => { M.linksOff = !M.linksOff; if (M.layerLinks) M.layerLinks.style.display = M.linksOff ? 'none' : ''; $('b-lnk').style.opacity = M.linksOff ? .5 : 1; };
+    $('b-in').onclick = () => { M.stopTour(); M.anim = null; M.zoomAt(M.sw / 2, M.cys(), 1.5); };
+    $('b-out').onclick = () => { M.stopTour(); M.anim = null; M.zoomAt(M.sw / 2, M.cys(), 1 / 1.5); };
+    $('b-tour').onclick = () => { if (M.touring) M.stopTour(); else M.startTour(); };
+    $('b-idx').onclick = () => $('index').classList.toggle('open');
+    $('x-idx').onclick = () => $('index').classList.remove('open');
+    $('x-info').onclick = () => M.closeInfo();
+    // intestazione dal corso
+    $('brand').textContent = M.CFG.brand; $('subtitle').textContent = ' · ' + M.CFG.subtitle;
+    document.documentElement.style.setProperty('--red', M.CFG.accent); document.title = M.CFG.docTitle;
+    // versione: etichetta e collegamenti alle altre versioni
+    if (M.ver) {
+      $('ver').textContent = ' · ' + M.ver.title;
+      $('vers').innerHTML = M.ver.all.map(v => `<a href="${v.file}" class="${v.id === M.ver.id ? 'cur' : ''}" title="${v.name}">${v.short}</a>`).join('');
+      document.title = M.CFG.docTitle + ' · ' + M.ver.title;
+    }
+    // indice
+    const ul = $('idx-list'); ul.innerHTML = '';
+    for (const id in M.projects) {
+      const p = M.projects[id];
+      const h = document.createElement('div'); h.className = 'idx-p'; h.style.borderColor = p.color;
+      h.innerHTML = `<b style="color:${p.color}">${p.name}</b><small>${p.tagline || ''}</small>`;
+      h.onclick = () => { M.stopTour(); M.flyProject(id); if (innerWidth < 800) $('index').classList.remove('open'); };
+      ul.appendChild(h);
+      for (const s of p.scenes) {
+        const a = document.createElement('div'); a.className = 'idx-s'; a.textContent = s.title;
+        a.onclick = () => { M.stopTour(); M.flyScene(s.id); if (innerWidth < 800) $('index').classList.remove('open'); };
+        ul.appendChild(a);
+      }
+    }
+    // minimappa
+    const mm = $('mm'), s = M.mmScale = Math.min(300 / M.W, 175 / M.H);
+    mm.setAttribute('viewBox', `0 0 ${M.W * s} ${M.H * s}`); mm.setAttribute('width', M.W * s); mm.setAttribute('height', M.H * s);
+    mk('rect', { x: 0, y: 0, width: M.W * s, height: M.H * s, fill: '#0D0F12' }, mm);
+    for (const id in M.projects) { const p = M.projects[id]; mk('rect', { x: p.x * s, y: p.y * s, width: p.w * s, height: p.h * s, fill: p.color, opacity: .55, rx: 2 }, mm); }
+    if (M.minimapExtra) M.minimapExtra(mm, s);
+    else if (M.CL && M.WK) { mk('rect', { x: M.CL.x * s, y: M.CL.y * s, width: M.CL.w * s, height: M.CL.h * s, fill: 'none', stroke: C.red, 'stroke-width': 1, 'stroke-dasharray': '3 2' }, mm); mk('rect', { x: M.WK.x * s, y: M.WK.y * s, width: M.WK.w * s, height: M.WK.h * s, fill: C.blue, opacity: .55, rx: 2 }, mm); }
+    M.mmView = mk('rect', { fill: 'none', stroke: '#fff', 'stroke-width': 1.5 }, mm);
+    mm.onclick = e => {
+      const r = mm.getBoundingClientRect(), wx = (e.clientX - r.left) / s * (M.W * s / r.width), wy = (e.clientY - r.top) / s * (M.H * s / r.height);
+      M.stopTour(); const v = M.view; M.flyTo({ x: wx - M.sw / v.k / 2, y: wy - M.sh / v.k / 2, w: M.sw / v.k, h: M.sh / v.k }, { pad: 1 });
+    };
+    M.updateHud();
+  };
+})();
+
+/* Ricerca: titoli e testi delle spiegazioni, scene, progetti e pod di esempio.
+   Ctrl+F (o Ctrl+K, oppure «/») sposta il cursore nella barra di ricerca; frecce + Invio per scegliere. */
+'use strict';
+(function () {
+  const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const strip = h => String(h || '').replace(/<[^>]+>/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/&[a-z]+;/g, ' ').replace(/\s+/g, ' ').trim();
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+  /* porta la vista sull'elemento a cui si riferisce una spiegazione e apre il pannello */
+  M.goInfo = function (key) {
+    M.stopTour && M.stopTour();
+    const a = key.split(':')[0];
+    if (M.sceneById[a]) M.flyScene(a);
+    else if (a === 'proj') M.flyProject(key.slice(5));
+    else if (M.infoTarget && M.infoTarget(key)) M.flyTo(M.infoTarget(key));       // il corso dice dove sta il componente (rettangolo del mondo)
+    else if (a === 'link') { const l = (M.links || []).find(x => 'link:' + x.id === key); if (l && M.projects[l.proj]) M.flyProject(l.proj); else M.flyHome(); }
+    else M.flyHome();
+    M.openInfo(key);
+  };
+
+  /* evidenzia le parole cercate (le posizioni coincidono tra testo e testo normalizzato) */
+  function highlight(text, toks) {
+    const n = norm(text), ranges = [];
+    for (const t of toks) { let i = n.indexOf(t); while (i >= 0) { ranges.push([i, i + t.length]); i = n.indexOf(t, i + t.length); } }
+    ranges.sort((a, b) => a[0] - b[0]);
+    const merged = []; for (const r of ranges) { const l = merged[merged.length - 1]; if (l && r[0] <= l[1]) l[1] = Math.max(l[1], r[1]); else merged.push(r.slice()); }
+    let out = '', p = 0;
+    for (const [a, b] of merged) { out += esc(text.slice(p, a)) + '<mark>' + esc(text.slice(a, b)) + '</mark>'; p = b; }
+    return out + esc(text.slice(p));
+  }
+  function snippet(text, ntext, toks) {
+    let pos = -1; for (const t of toks) { const i = ntext.indexOf(t); if (i >= 0 && (pos < 0 || i < pos)) pos = i; }
+    if (pos < 0) return esc(text.slice(0, 120)) + (text.length > 120 ? '…' : '');
+    const a = Math.max(0, pos - 40), b = Math.min(text.length, pos + 110);
+    return (a > 0 ? '…' : '') + highlight(text.slice(a, b), toks) + (b < text.length ? '…' : '');
+  }
+
+  M.buildSearch = function () {
+    const inp = document.getElementById('q'), res = document.getElementById('qres'), box = document.getElementById('srch');
+    let idx = null, shown = [], sel = -1;
+    const build = () => {
+      idx = [];
+      const add = (type, color, title, text, go, boost) => idx.push({ type, color: color || '#4DA3FF', title, text, nt: norm(title), nx: norm(text), go, boost: boost || 0 });
+      for (const id in M.projects) { const p = M.projects[id]; if (p.hidden) continue; add('Progetto', p.color, p.name, p.tagline || '', () => { M.stopTour && M.stopTour(); M.flyProject(id); }, 2); }
+      for (const s of M.scenes) add('Scena', s.color, s.title, s.sub || '', () => { M.stopTour && M.stopTour(); M.flyScene(s.id); }, 2);
+      for (const k in M.INFO) { const d = M.INFO[k]; add(d.tag || 'Spiegazione', d.color, d.title, strip(d.html) + (d.cmd ? ' ' + d.cmd : ''), () => M.goInfo(k)); }
+      if (M.searchExtra) M.searchExtra(add);                                         // voci di ricerca specifiche del corso
+      for (const p of (M.workerPods || [])) { if (!M.selectPod) break; const app = (M.APPS || []).find(a => a.id === p.app); add('Pod di esempio', p.color, p.name, 'applicazione ' + (app ? app.name : p.app), () => { M.stopTour && M.stopTour(); M.flyTo(M.WK); M.selectPod(p.app + ':' + p.name); }); }
+    };
+    const find = q => {
+      const toks = norm(q).split(/\s+/).filter(Boolean); if (!toks.length) return { toks, hits: [] };
+      const hits = [];
+      for (const it of idx) {
+        let sc = it.boost, ok = true;
+        for (const t of toks) { const inT = it.nt.includes(t), inX = it.nx.includes(t); if (!inT && !inX) { ok = false; break; } sc += inT ? (it.nt.startsWith(t) ? 6 : 4) : 1; }
+        if (ok) hits.push([sc, it]);
+      }
+      hits.sort((a, b) => b[0] - a[0]);
+      return { toks, hits: hits.slice(0, 20).map(h => h[1]) };
+    };
+    const close = () => { res.classList.remove('open'); sel = -1; };
+    const mark = () => { [...res.children].forEach((c, i) => c.classList.toggle('sel', i === sel)); const c = res.children[sel]; if (c && c.scrollIntoView) c.scrollIntoView({ block: 'nearest' }); };
+    const render = () => {
+      if (!idx) build();
+      const q = inp.value.trim(); if (!q) { close(); return; }
+      const { toks, hits } = find(q); shown = hits; sel = hits.length ? 0 : -1;
+      res.innerHTML = hits.length ? hits.map((h, i) => `<div class="qr" data-i="${i}"><div class="qt"><span class="qb" style="background:${h.color}">${esc(h.type)}</span>${highlight(h.title, toks)}</div>${h.text ? `<div class="qs">${snippet(h.text, h.nx, toks)}</div>` : ''}</div>`).join('')
+        : '<div class="qnone">Nessun risultato per «' + esc(q) + '»</div>';
+      res.classList.add('open'); mark();
+    };
+    const pick = i => { const h = shown[i]; if (!h) return; h.go(); close(); if (innerWidth < 1000) inp.blur(); };
+    inp.addEventListener('input', render);
+    inp.addEventListener('focus', () => { if (inp.value.trim()) render(); });
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'ArrowDown') { e.preventDefault(); if (shown.length) { sel = (sel + 1) % shown.length; mark(); } }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); if (shown.length) { sel = (sel - 1 + shown.length) % shown.length; mark(); } }
+      else if (e.key === 'Enter') { e.preventDefault(); pick(sel < 0 ? 0 : sel); }
+      else if (e.key === 'Escape') { e.preventDefault(); if (res.classList.contains('open')) close(); else { inp.value = ''; inp.blur(); } }
+    });
+    res.addEventListener('pointerdown', e => { const r = e.target.closest('.qr'); if (r) { e.preventDefault(); pick(+r.dataset.i); } });
+    document.addEventListener('pointerdown', e => { if (!box.contains(e.target)) close(); });
+    const hq = new URLSearchParams(location.hash.slice(1)).get('q'); if (hq) { inp.value = hq; render(); }   // #q=testo: apre la ricerca già compilata
+    // scorciatoie: Ctrl+F / Ctrl+K / «/»  (Ctrl+F del browser non vede il testo dentro la mappa SVG)
+    window.addEventListener('keydown', e => {
+      const typing = e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
+      if (((e.ctrlKey || e.metaKey) && (e.key === 'f' || e.key === 'F' || e.key === 'k' || e.key === 'K')) || (!typing && e.key === '/')) {
+        e.preventDefault(); inp.focus(); inp.select();
+      }
+    }, true);
+  };
+})();
+
+/* AD141 · mondo: quattro percorsi di tre capitoli, letti dall'alto in basso */
+'use strict';
+(function () {
+  const C = M.C, mk = M.mk;
+  Object.assign(M.CFG, {
+    brand: 'Python', subtitle: 'la mappa del corso · AD141', docTitle: 'AD141 · Programmare in Python',
+    root: 'Il corso', levels: ['Livello 1 · il corso', 'Livello 2 · i percorsi', 'Livello 3 · le scene'], homeTitle: 'La panoramica', accent: '#EE0000',
+  });
+  const PW = 3 * M.SCENE_W + 4 * 40, PH = 190 + M.SCENE_H + 40;
+  M.W = PW + 200; M.H = 420 + 4 * (PH + 70);
+  M.links = []; M.RECT = {};
+  [['basi', 'le basi', 'capitoli 1-3', C.blue], ['struttura', 'organizzare il codice', 'capitoli 4-6', C.green],
+   ['dati', 'errori, file e dati', 'capitoli 7-9', C.amber], ['testo', 'testo e diagnosi', 'capitoli 10-12', C.red]]
+    .forEach(([id, name, tagline, color], i) => M.project({ id, name, tagline, color, x: 100, y: 400 + i * (PH + 70), w: PW, h: PH }));
+
+  M.buildWorld = function () {
+    const B = M.layerBack;
+    mk('rect', { x: -4000, y: -4000, width: M.W + 8000, height: M.H + 8000, fill: C.bg }, B);
+    mk('image', { href: M.ICON['python-logo'] || '', x: 100, y: 80, width: 230, height: 230, preserveAspectRatio: 'xMidYMid meet' }, B);
+    mk('text', { x: 370, y: 200, 'font-size': 130, 'font-weight': 800, fill: C.ink, class: 'sans' }, B, 'Programmare in Python');
+    mk('text', { x: 376, y: 280, 'font-size': 56, fill: C.dim, class: 'sans' }, B, 'AD141 · zoom per entrare nelle scene, clic sulla (i) per approfondire');
+    for (const id in M.projects) {
+      const p = M.projects[id];
+      mk('rect', { x: p.x, y: p.y, width: p.w, height: p.h, rx: 44, fill: p.color, opacity: .09 }, B);
+      mk('rect', { x: p.x, y: p.y, width: p.w, height: p.h, rx: 44, fill: 'none', stroke: p.color, 'stroke-width': 6 }, B);
+      const g = mk('g', { class: 'clk', 'data-fly': 'p:' + id }, B);
+      mk('text', { x: p.x + 44, y: p.y + 105, 'font-size': 90, 'font-weight': 800, fill: p.color, class: 'sans' }, g, p.name);
+      mk('text', { x: p.x + 46, y: p.y + 160, 'font-size': 40, fill: C.dim, class: 'mono' }, g, p.tagline);
+    }
+  };
+})();
+
+/* Kit comune per le animazioni (scene e pannelli): M.kit = K
+   K.step   didascalia numerata in basso
+   K.comp   componente del corso (tabella K.defs, la riempie il corso: vedi mappa_<corso>/kit/*.js)
+   K.flow   freccia + pacchetto che la percorre
+   K.cmd    comando in un terminale con output (scorciatoia di S.term) */
+(function () {
+  const C = M.C;
+  const K = M.kit = { defs: {} };
+  /* didascalia numerata in basso: step(S, W, H, n, 'testo', a, b, 'info'|'ok'|'warn'|'err'|'vio') */
+  K.step = function (S, W, H, n, text, a, b, kind) {
+    const col = { info: ['#10243A', '#CFE4FF'], ok: ['#14231A', '#B7EFB7'], warn: ['#2A2110', '#FFD58A'], err: ['#2E1212', '#FFB3B3'], vio: ['#2A1D4A', '#D9C6FF'] }[kind || 'info'];
+    return S.chip(W / 2, H + 16, n + ' · ' + text, { size: 16, fill: col[0], fg: col[1], t: [a, b] });
+  };
+  /* componente: K.defs[kind] = [etichetta, icona|null, colore bordo]; (x,y) = angolo in alto a sinistra, larghezza 170 di default, altezza 52 */
+  K.comp = function (S, kind, x, y, o) {
+    o = o || {};
+    const D = K.defs[kind] || [kind, null, C.grey];
+    const w = o.w || 170;
+    return S.box(x, y, w, o.h || 52, D[0], Object.assign({ size: o.size || 16, icon: D[1] || undefined, stroke: D[2], fill: D[2] === C.blue ? '#10243A' : D[2] === C.red ? '#241519' : C.card, mono: true }, o.opt || {}));
+  };
+  /* freccia + pacchetto che la percorre: flow(S, [[x,y],...], a, b, color, 'etichetta') */
+  K.flow = function (S, pts, a, b, color, label) {
+    S.arrow(pts, { color: color || C.amber, t: [a, b], label: label, lsize: 14 });
+    return S.packet(pts, { t: [a + .4, b - .2], per: Math.max(.8, (b - a) * .55), color: color || C.amber });
+  };
+})();
+
+/* AD141 · primitive delle scene. Tutto si muove una volta sola: la durata è lunghissima, ogni finestra è esplicita. */
+'use strict';
+(function () {
+  const C = M.C;
+  const U = M.U = {};
+  const ONCE = 1e5;
+  const FILL = { blue: '#10243A', green: '#14231A', amber: '#2A2110', red: '#2E1212', grey: '#1E2126' };
+  U.col = k => C[k] || k;
+  U.t = (a, b) => [a, b == null ? 1e9 : b];
+  /* codice: hl = [[da, a, riga]] barra sulla riga in esecuzione */
+  U.code = function (S, x, y, w, lines, o) {
+    o = o || {};
+    const size = o.size || 19, lh = size * 1.5, h = lines.length * lh + 20;
+    S.rect(x, y, w, h, { fill: '#0B0D10', stroke: C.border, r: 12 });
+    (o.hl || []).forEach(([a, b, i]) => S.rect(x + 6, y + 10 + i * lh, w - 12, lh, { fill: '#4A3A12', r: 6, t: U.t(a, b) }));
+    lines.forEach((l, i) => S.text(x + 18, y + 10 + i * lh + size * 1.05, l, { mono: true, size, t: o.t }));
+    return h;
+  };
+  U.tx = (S, x, y, str, a, o) => S.text(x, y, str, Object.assign({ anchor: 'middle', size: 18, t: U.t(a || 0) }, o || {}));
+  /* gettone: valore che si vede; o.mv = [[t,x,y],...] per spostarlo una volta */
+  U.tok = (S, x, y, str, col, a, o) => S.chip(x, y, str, Object.assign({ mono: true, size: 19, fill: FILL[col] || FILL.grey, stroke: U.col(col), fg: '#F1F4F8', t: U.t(a || 0) }, o || {}));
+  U.say = (S, W, y, str, col, a) => S.chip(W / 2, y, str, { size: 18, fill: FILL[col] || FILL.blue, fg: '#F1F4F8', stroke: U.col(col), t: U.t(a) });
+  U.cell = (S, x, y, w, str, col, a, o) => {
+    S.rect(x, y, w, (o && o.h) || 44, Object.assign({ fill: FILL[col] || FILL.grey, stroke: U.col(col), r: 8, t: U.t(a || 0) }, o || {}));
+    if (str !== '') U.tx(S, x + w / 2, y + 29, str, a, Object.assign({ mono: true, size: 19 }, o && o.t ? { t: o.t } : {}));
+  };
+  U.arrow = (S, pts, a, col, label) => S.arrow(pts, { color: U.col(col || 'grey'), t: U.t(a), label, lsize: 15 });
+  /* pacchetto: un solo tragitto, poi sparisce */
+  U.go = (S, pts, a, col, d) => S.packet(pts, { t: [a, a + (d || 1.2)], per: (d || 1.2) * 1.001, color: U.col(col || 'amber') });
+  U.scene = (id, project, slot, title, sub, build) => M.scene({ id, project, slot: 0, x: M.projects[project].x + 40 + slot * (M.SCENE_W + 40), y: M.projects[project].y + 190, dur: ONCE, title, sub, build });
+  U.panel = (id, title, build) => { M.animFor[id + ':_main'] = { title, w: 640, h: 380, dur: ONCE, build };
+    const d = M.INFO[id + ':_main']; d.html = '<p><b>Nella figura:</b> ' + title + '</p>' + d.html; };
+  U.info = (id, title, html, cap) => M.sceneInfo(id, { _main: { tag: 'Scena', title, html, ref: 'Capitolo ' + cap } });
+  /* la scena riparte da capo solo quando torna in vista; i punti (i) restano fermi */
+  const seen = new Set();
+  M.infraTick = function (now) {
+    const act = new Set(M.view.k >= .3 ? M.activeScenes() : []);
+    for (const s of act) if (!seen.has(s)) { seen.add(s); s.phase = -now; }
+    for (const s of seen) if (!act.has(s)) seen.delete(s);
+  };
+  const st = document.createElement('style'); st.textContent = '.ipt-ring{animation:none;opacity:0}.pbar,#b-lnk{display:none}'; document.head.appendChild(st);
+})();
+
+/* AD141 · scene sulla mappa (880x540), una per pagina di schemi */
+'use strict';
+(function () {
+  const C = M.C, U = M.U;
+
+  U.scene('sintassi', 'basi', 0, "input() dà una str", 'cap. 1 · sintassi di base', S => {
+    U.code(S, 40, 130, 800, ['a = input()   # l\'utente scrive 2', 'b = input()   # l\'utente scrive 3', 'print(a + b)', 'print(int(a) + int(b))'], { hl: [[.5, 2, 0], [2, 3.5, 1], [3.5, 6.5, 2], [6.5, 1e9, 3]] });
+    U.tok(S, 250, 335, '"2"', 'blue', 1, { mv: [[4, 250, 335], [5, 410, 335]], t: [1, 6.5] });
+    U.tok(S, 630, 335, '"3"', 'blue', 2.5, { mv: [[4, 630, 335], [5, 470, 335]], t: [2.5, 6.5] });
+    U.tok(S, 440, 390, 'stampa 23', 'red', 5.2);
+    U.tok(S, 250, 460, 'int("2") → 2', 'green', 7); U.tok(S, 630, 460, 'int("3") → 3', 'green', 7.6);
+    U.tok(S, 440, 505, 'stampa 5', 'green', 8.8);
+  });
+
+  U.scene('cicli', 'basi', 1, "if, elif, else", 'cap. 2 · un solo ramo', S => {
+    U.code(S, 330, 130, 510, ['if value < 10:', '    print("piccolo")', 'elif value < 20:', '    print("medio")', 'else:', '    print("grande")'], { size: 21, hl: [[1.5, 3, 0], [3, 4.5, 2], [4.5, 1e9, 3]] });
+    U.tx(S, 130, 150, 'value = 12', 0, { mono: true, size: 24 });
+    U.tok(S, 130, 195, '12', 'amber', .4, { mv: [[1.5, 130, 195], [2.2, 130, 219], [3, 130, 219], [3.8, 130, 250]], size: 24 });
+    U.tok(S, 270, 156, 'falso', 'red', 2.2); U.tok(S, 270, 219, 'vero', 'green', 3.8);
+    U.say(S, 880, 470, 'il ramo else non viene nemmeno provato', 'grey', 6);
+  });
+
+  U.scene('collezioni', 'basi', 2, "set: niente doppioni", 'cap. 3 · collezioni', S => {
+    U.code(S, 40, 130, 800, ['letters = set("mississippi")'], { size: 21 });
+    const word = 'mississippi'.split(''), slot = { m: 0, i: 1, s: 2, p: 3 }, done = {};
+    word.forEach((ch, i) => {
+      const x = 140 + i * 60, a = 1 + i * .6;
+      U.tok(S, x, 230, ch, 'grey', 0, { t: [0, a] });
+      const first = !done[ch]; done[ch] = 1;
+      const tx = 260 + slot[ch] * 120;
+      U.tok(S, x, 230, ch, first ? 'green' : 'red', a, { mv: [[a, x, 230], [a + .8, tx, 390]], t: [a, first ? 1e9 : a + 1.1], size: 24 });
+    });
+    S.zone(200, 340, 480, 100, 'letters', {});
+    U.say(S, 880, 490, '11 lettere in ingresso, 4 elementi', 'green', 8.5);
+  });
+
+  U.scene('funzioni', 'struttura', 0, "Il frame di una chiamata", 'cap. 4 · funzioni', S => {
+    U.code(S, 40, 130, 420, ['def square(p):', '    return p * p', '', 'result = square(3)'], { size: 21, hl: [[.5, 2, 0], [2, 4, 3], [4, 6.5, 1], [6.5, 1e9, 3]] });
+    U.tx(S, 660, 150, 'frame di square', 2.5, { t: [2.5, 7.5], size: 20, fill: C.blue });
+    S.zone(520, 165, 300, 150, null, { color: C.blue, t: [2.5, 7.5] });
+    U.tok(S, 660, 240, 'p = 3', 'blue', 3, { mv: [[3, 250, 250], [3.8, 660, 240]], t: [3, 7.5] });
+    U.tok(S, 660, 285, 'return 9', 'amber', 4.8, { t: [4.8, 6] });
+    U.tok(S, 250, 390, 'result = 9', 'green', 6, { mv: [[6, 660, 285], [7, 250, 390]], size: 24 });
+    U.say(S, 880, 470, 'finita la chiamata, il frame sparisce', 'grey', 7.8);
+  });
+
+  U.scene('moduli', 'struttura', 1, "__name__", 'cap. 5 · moduli', S => {
+    U.code(S, 190, 120, 500, ['# reusable.py', 'def main(): ...', '', 'if __name__ == "__main__":', '    main()'], { size: 19 });
+    U.tx(S, 220, 330, '$ python3 reusable.py', 1, { mono: true, size: 20 });
+    U.tok(S, 220, 375, '__name__ = "__main__"', 'blue', 2);
+    U.arrow(S, [[220, 398], [220, 430]], 3, 'green'); U.tok(S, 220, 455, 'main() parte', 'green', 3.5);
+    U.tx(S, 660, 330, 'import reusable', 5, { mono: true, size: 20 });
+    U.tok(S, 660, 375, '__name__ = "reusable"', 'blue', 6);
+    U.arrow(S, [[660, 398], [660, 430]], 7, 'red'); U.tok(S, 660, 455, 'non parte nulla', 'red', 7.5);
+  });
+
+  U.scene('classi', 'struttura', 2, "Classe e istanze", 'cap. 6 · classi e oggetti', S => {
+    U.code(S, 190, 120, 500, ['class Student:', '    def __init__(self, name):', '        self.name = name'], { size: 19 });
+    [[60, 'jeff = Student("Jeffrey")', '"Jeffrey"', 1.5, 220], [500, 'anna = Student("Anna")', '"Anna"', 3.5, 660]].forEach(([x, cmd, v, a, cx]) => {
+      U.arrow(S, [[440, 222], [cx, 290]], a, 'blue');
+      S.zone(x, 295, 320, 140, null, { color: C.blue, t: U.t(a + .5) });
+      U.tx(S, cx, 328, cmd, a + .5, { mono: true, size: 17 });
+      U.tok(S, cx, 385, 'name = ' + v, 'blue', a + .9, x < 100 ? { t: [a + .9, 6] } : {});
+    });
+    U.tx(S, 220, 470, 'jeff.name = "Jeff"', 5.3, { mono: true, size: 19 });
+    U.tok(S, 220, 385, 'name = "Jeff"', 'amber', 6);
+    U.say(S, 880, 490, 'cambia jeff, anna resta uguale', 'green', 7.2);
+  });
+
+  U.scene('eccezioni', 'dati', 0, "try: quale strada", 'cap. 7 · eccezioni', S => {
+    U.code(S, 40, 125, 440, ['try:', '    n = int(text)', 'except ValueError:', '    print("non è un numero")', 'else:', '    print(n)', 'finally:', '    print("fine")'], { size: 20, hl: [[1, 2.5, 1], [2.5, 3.5, 5], [3.5, 4.5, 7], [6, 7, 1], [7, 8, 3], [8, 1e9, 7]] });
+    U.tok(S, 660, 160, 'text = "12"', 'green', .5, { t: [.5, 5] });
+    [['try', 1], ['else', 2.5], ['finally', 3.5]].forEach(([s, a], i) => { U.tok(S, 660, 230 + i * 70, s, 'green', a, { t: [a, 5] }); });
+    U.tok(S, 660, 160, 'text = "due"', 'red', 5.5);
+    [['try → ValueError', 6, 'red'], ['except', 7, 'amber'], ['finally', 8, 'green']].forEach(([s, a, c], i) => U.tok(S, 660, 230 + i * 70, s, c, a));
+    U.say(S, 880, 480, 'finally passa sempre', 'grey', 9);
+  });
+
+  U.scene('file', 'dati', 1, "Leggere a blocchi", 'cap. 8 · stream e file', S => {
+    U.code(S, 40, 125, 800, ['with open("alfabeto.txt") as f:', '    while chunk := f.read(10):', '        print(chunk)'], { size: 19 });
+    const s = 'abcdefghijklmnopqrstuvwxyz';
+    s.split('').forEach((ch, i) => U.cell(S, 50 + i * 30, 270, 28, ch, 'grey', 0));
+    [['abcdefghij', 1.5, 50, 300], ['klmnopqrst', 3.5, 350, 300], ['uvwxyz', 5.5, 650, 180]].forEach(([v, a, x, w], i) => {
+      S.rect(x - 2, 266, w, 52, { fill: 'none', stroke: C.amber, sw: 3, t: [a, a + 2] });
+      U.tok(S, 200 + i * 240, 390, v, 'green', a + .3, { mv: [[a + .3, x + w / 2, 292], [a + 1.2, 200 + i * 240, 390]] });
+    });
+    U.tok(S, 440, 450, 'read(10) → "" : il ciclo finisce', 'blue', 7.8);
+  });
+
+  U.scene('generatori', 'dati', 2, "Il generatore", 'cap. 9 · comprehension e generatori', S => {
+    U.code(S, 40, 125, 440, ['def count():', '    yield 1', '    yield 2', '    yield 3', '', 'g = count()', 'next(g)'], { size: 21, hl: [[2, 3.5, 1], [4, 5.5, 2], [6, 7.5, 3], [1, 2, 5]] });
+    U.tok(S, 660, 160, 'g: in pausa', 'blue', 1.4);
+    [1, 2, 3].forEach((v, i) => {
+      const a = 2 + i * 2;
+      U.tok(S, 660, 225 + i * 60, 'next(g) → ' + v, 'green', a + .5, { mv: [[a + .5, 300, 180 + i * 32], [a + 1.2, 660, 225 + i * 60]] });
+    });
+    U.tok(S, 660, 420, 'next(g) → StopIteration', 'red', 8.5);
+  });
+
+  U.scene('regex', 'testo', 0, "Goloso o pigro", 'cap. 10 · espressioni regolari', S => {
+    const s = 'a_uno_b_due_c'.split(''), x0 = 180;
+    const row = (y, pat, from, to, a, col) => {
+      U.tx(S, 440, y - 18, 're.search(r"' + pat + '", text)', a, { mono: true, size: 21 });
+      s.forEach((ch, i) => U.cell(S, x0 + i * 40, y, 38, ch, 'grey', a));
+      for (let i = from; i <= to; i++) U.cell(S, x0 + i * 40, y, 38, s[i], col, a + .8 + (i - from) * .15);
+    };
+    row(175, '_.*_', 1, 11, .5, 'amber');
+    U.say(S, 880, 250, 'il più possibile: _uno_b_due_', 'amber', 3.5);
+    row(345, '_.*?_', 1, 5, 4.5, 'green');
+    U.say(S, 880, 420, 'il meno possibile: _uno_', 'green', 6.5);
+  });
+
+  U.scene('json', 'testo', 1, "Da JSON a Python", 'cap. 11 · JSON', S => {
+    U.code(S, 40, 130, 340, ['{', '  "name": "Anna",', '  "tags": [1, 2],', '  "active": true,', '  "boss": null', '}'], { size: 20 });
+    U.code(S, 500, 130, 340, ['{', "  'name': 'Anna',", "  'tags': [1, 2],", "  'active': True,", "  'boss': None", '}'], { size: 20, t: U.t(3) });
+    U.tx(S, 440, 205, 'loads', 1, { mono: true, size: 20 }); U.arrow(S, [[385, 225], [495, 225]], 1.2, 'amber'); U.go(S, [[385, 225], [495, 225]], 1.8);
+    U.tok(S, 210, 390, 'str: solo testo', 'blue', .5); U.tok(S, 670, 390, 'dict', 'green', 3.5);
+    U.tx(S, 440, 450, 'true → True · null → None · array → list', 5, { mono: true, size: 20 });
+  });
+
+  U.scene('pdb', 'testo', 2, "pdb: step entra", 'cap. 12 · debugging', S => {
+    U.code(S, 40, 115, 440, ['def sum_args(*args):', '    total = 0', '    for value in args:', '        total += value', '    return total', 'def main():', '    a = 5', '    b = 3', '    result = sum_args(a, b)', '    print(result)'], { size: 20, hl: [[.5, 2, 6], [2, 3.5, 7], [3.5, 5.5, 8], [5.5, 7, 0], [7, 1e9, 1]] });
+    [['(Pdb) step', 2], ['(Pdb) step', 3.5], ['(Pdb) step   → --Call--', 5.5], ['(Pdb) step', 7]].forEach(([s, a], i) => U.tx(S, 520, 170 + i * 40, s, a, { anchor: 'start', mono: true, size: 20 }));
+    U.say(S, 880, 485, 'sulla chiamata, step entra in sum_args', 'green', 7.8);
+  });
+
+  U.info('sintassi', "input() dà una str", "<p>Ciò che arriva dalla tastiera è una <code>str</code>, anche se sono cifre: <code>+</code> la concatena. <code>int()</code> crea un intero.</p>", 1);
+  U.info('cicli', "if, elif, else", "<p>Si esegue il primo ramo con la condizione vera, poi si esce. L'indentazione dice cosa sta dentro ogni ramo.</p>", 2);
+  U.info('collezioni', "set: niente doppioni", "<p>Un set tiene ogni elemento una sola volta. <code>discard()</code> di un assente non fa nulla, <code>remove()</code> solleva <code>KeyError</code>.</p>", 3);
+  U.info('funzioni', "Il frame di una chiamata", "<p>La chiamata apre un frame dove vivono parametri e variabili locali. <code>return</code> rimanda un oggetto e il frame sparisce.</p>", 4);
+  U.info('moduli', "__name__", "<p>Lo stesso file può essere eseguito o importato: <code>__name__</code> dice quale dei due sta succedendo.</p>", 5);
+  U.info('classi', "Classe e istanze", "<p>La classe definisce il tipo; ogni istanza ha i propri dati, raggiunti con <code>self</code>.</p>", 6);
+  U.info('eccezioni', "try: quale strada", "<p>Senza eccezione: <code>try</code>, <code>else</code>, <code>finally</code>. Con l'eccezione: il resto del <code>try</code> è saltato, poi <code>except</code> e <code>finally</code>.</p>", 7);
+  U.info('file', "Leggere a blocchi", "<p><code>read(10)</code> avanza un cursore nel file e alla fine restituisce una stringa vuota. <code>with</code> chiude lo stream.</p>", 8);
+  U.info('generatori', "Il generatore", "<p>Chiamarlo non esegue nulla. Ogni <code>next()</code> riprende da dove era rimasto fino al <code>yield</code> successivo.</p>", 9);
+  U.info('regex', "Goloso o pigro", "<p><code>.*</code> prende il più possibile, <code>.*?</code> il meno possibile.</p>", 10);
+  U.info('json', "Da JSON a Python", "<p><code>loads</code> trasforma una stringa JSON in oggetti Python; <code>dumps</code> fa la strada inversa.</p>", 11);
+  U.info('pdb', "pdb: step entra", "<p><code>step</code> esegue una riga ed entra nelle funzioni chiamate; <code>next</code> le esegue senza entrarci.</p>", 12);
+})();
+
+/* AD141 · pannelli laterali (640x380): una seconda idea della stessa pagina di schemi */
+'use strict';
+(function () {
+  const C = M.C, U = M.U;
+
+  U.panel('sintassi', 'Indici e slice', S => {
+    'PROGRAMMA'.split('').forEach((ch, i) => { U.cell(S, 50 + i * 60, 110, 56, ch, 'grey', 0); U.tx(S, 78 + i * 60, 180, String(i), 0, { size: 17, fill: C.dim }); U.tx(S, 78 + i * 60, 95, String(i - 9), 1.5, { size: 17, fill: C.dim }); });
+    U.tx(S, 320, 40, 'word = "PROGRAMMA"', 0, { mono: true, size: 22 });
+    'OGRAM'.split('').forEach((ch, i) => U.cell(S, 170 + i * 60, 110, 56, ch, 'green', 3 + i * .3));
+    U.tx(S, 320, 240, 'word[2:7]', 3, { mono: true, size: 24 });
+    U.tok(S, 320, 290, '"OGRAM"', 'green', 5);
+    U.say(S, 640, 345, 'il 7 è escluso', 'amber', 6);
+  });
+
+  U.panel('cicli', 'while: finché il test è vero', S => {
+    U.code(S, 30, 30, 320, ['counter = 5', 'total = 0', 'while counter <= 10:', '    total += counter', '    counter += 1', 'print(total)'], { size: 19, hl: [[1, 7, 2], [7, 1e9, 5]] });
+    U.tx(S, 440, 50, 'counter', 0, { mono: true, fill: C.blue }); U.tx(S, 560, 50, 'total', 0, { mono: true, fill: C.blue });
+    let tot = 0;
+    for (let c = 5; c <= 11; c++) {
+      const a = .5 + (c - 5);
+      U.tok(S, 440, 90, String(c), 'blue', a, { t: [a, c < 11 ? a + 1 : 1e9] });
+      U.tok(S, 560, 90, String(tot), 'green', a, { t: [a, c < 11 ? a + 1 : 1e9] });
+      tot += c;
+    }
+    U.tok(S, 500, 160, '11 <= 10 è falso', 'red', 7);
+    U.say(S, 640, 300, 'stampa 45', 'green', 8);
+  });
+
+  U.panel('collezioni', 'Il dizionario trova per chiave', S => {
+    U.tx(S, 320, 35, "states = {'CA': 'California', 'TX': 'Texas'}", 0, { mono: true, size: 19 });
+    U.cell(S, 180, 70, 90, "'CA'", 'blue', 0); U.cell(S, 280, 70, 180, 'California', 'grey', 0);
+    U.cell(S, 180, 125, 90, "'TX'", 'blue', 0); U.cell(S, 280, 125, 180, 'Texas', 'grey', 0);
+    U.tok(S, 80, 147, "'TX'", 'amber', 1, { mv: [[1, 80, 220], [2, 130, 147]] }); U.arrow(S, [[462, 147], [540, 147]], 2.3, 'green'); U.tok(S, 565, 190, 'Texas', 'green', 2.8);
+    U.tx(S, 320, 240, "states['NY']", 4, { mono: true, size: 21 }); U.tok(S, 320, 275, 'KeyError', 'red', 4.8);
+    U.tx(S, 320, 320, "states.get('NY')", 6, { mono: true, size: 21 }); U.tok(S, 320, 355, 'None', 'green', 6.8);
+  });
+
+  U.panel('funzioni', 'Si passa il riferimento', S => {
+    U.code(S, 30, 20, 580, ['def change(a_list):', '    a_list[0] = 99', '', 'data = [1, 2, 3]', 'change(data)'], { size: 19, hl: [[1, 3, 3], [3, 4.5, 4], [4.5, 1e9, 1]] });
+    ['1', '2', '3'].forEach((v, i) => U.cell(S, 260 + i * 70, 250, 62, v, 'grey', 1));
+    U.tok(S, 110, 272, 'data', 'blue', 1.5); U.arrow(S, [[145, 272], [255, 272]], 2, 'blue');
+    U.tok(S, 560, 272, 'a_list', 'amber', 3.3); U.arrow(S, [[520, 272], [470, 272]], 3.8, 'amber');
+    U.cell(S, 260, 250, 62, '99', 'amber', 5.3);
+    U.say(S, 640, 340, 'anche il chiamante vede 99', 'amber', 6.3);
+  });
+
+  U.panel('moduli', 'Script e shell', S => {
+    U.code(S, 40, 20, 560, ['import sys', 'print(sys.argv)', 'sys.exit(0)'], { size: 20, hl: [[2.5, 4.5, 1], [5, 1e9, 2]] });
+    U.tx(S, 320, 170, '$ python3 script.py alfa beta', .5, { mono: true, size: 21 });
+    ['script.py', 'alfa', 'beta'].forEach((v, i) => U.tok(S, 170 + i * 150, 230, "'" + v + "'", 'blue', 2.5 + i * .4, { mv: [[2.5 + i * .4, 250 + i * 80, 170], [3.3 + i * .4, 170 + i * 150, 230]] }));
+    U.tx(S, 320, 280, 'sys.argv', 4, { mono: true, size: 18, fill: C.dim });
+    U.tx(S, 320, 325, '$ echo $?', 6, { mono: true, size: 21 }); U.tok(S, 320, 355, '0  = successo', 'green', 7);
+  });
+
+  U.panel('classi', 'La ricerca sale la gerarchia', S => {
+    [['object', 40], ['Student: greet()', 150], ['GradStudent', 260]].forEach(([n, y]) => U.tok(S, 320, y, n, 'blue', 0, { w: 260, h: 52 }));
+    U.arrow(S, [[320, 232], [320, 178]], .5, 'grey'); U.arrow(S, [[320, 122], [320, 68]], .5, 'grey');
+    U.tx(S, 320, 330, 'grad.greet()', 1, { mono: true, size: 22 });
+    U.tok(S, 130, 260, 'greet?', 'amber', 2, { mv: [[3.5, 100, 260], [4.8, 100, 150]] });
+    U.tok(S, 540, 260, 'qui non c\'è', 'red', 2.8);
+    U.tok(S, 540, 150, 'trovato', 'green', 5.2);
+    U.say(S, 640, 365, 'se GradStudent la ridefinisce, vince la sua', 'grey', 6.5);
+  });
+
+  U.panel('eccezioni', "L'ordine degli except", S => {
+    U.code(S, 40, 30, 560, ['try:', '    int("due")', 'except Exception:', '    print("qualcosa")', 'except ValueError:', '    print("non è un numero")'], { size: 20, hl: [[1, 2.5, 1], [3.8, 1e9, 2]] });
+    U.tok(S, 480, 90, 'ValueError', 'red', 2, { mv: [[2.5, 500, 80], [3.8, 460, 115]] });
+    U.tok(S, 460, 175, 'mai raggiunto', 'red', 5);
+    U.say(S, 640, 300, 'prima i tipi specifici, poi i generici', 'green', 6.5);
+  });
+
+  U.panel('file', 'w tronca, a aggiunge', S => {
+    U.tx(S, 320, 40, 'note.txt', 0, { mono: true, size: 22 });
+    U.tok(S, 320, 90, 'ciao', 'grey', 0, { t: [0, 2.5], size: 24 });
+    U.tx(S, 320, 150, 'open("note.txt", "w").close()', 1.5, { mono: true, size: 20 });
+    U.tok(S, 320, 90, '(vuoto)', 'red', 2.5, { t: [2.5, 5.5] });
+    U.tx(S, 320, 210, 'with open("note.txt", "a") as f:\n    f.write("uno")', 4, { mono: true, size: 20, anchor: 'middle' });
+    U.tok(S, 320, 90, 'uno', 'green', 5.5, { mv: [[5.5, 320, 270], [6.5, 320, 90]], size: 24 });
+    U.say(S, 640, 330, 'con "r" il file deve esistere già', 'grey', 7.5);
+  });
+
+  U.panel('generatori', 'zip(): camminano insieme', S => {
+    ['Ada', 'Bob', 'Eva'].forEach((v, i) => U.cell(S, 140 + i * 130, 40, 110, v, 'blue', 0));
+    [30, 25].forEach((v, i) => U.cell(S, 140 + i * 130, 110, 110, String(v), 'amber', 0));
+    U.tx(S, 80, 68, 'names', 0, { mono: true }); U.tx(S, 80, 138, 'ages', 0, { mono: true });
+    [["('Ada', 30)", 1.5], ["('Bob', 25)", 3.5]].forEach(([v, a], i) => U.tok(S, 195 + i * 130, 240, v, 'green', a, { mv: [[a, 195 + i * 130, 110], [a + 1, 195 + i * 130, 240]], size: 15 }));
+    U.tok(S, 455, 240, 'niente', 'red', 5.5);
+    U.say(S, 640, 320, 'comanda la collezione più corta', 'grey', 6.5);
+  });
+
+  U.panel('regex', 'I gruppi', S => {
+    U.tx(S, 320, 45, 'm = re.search(r"(\\d+)-(\\d+)", "10-20")', 0, { mono: true, size: 20 });
+    U.tok(S, 320, 110, '10-20', 'grey', .5, { size: 28 });
+    U.tok(S, 130, 230, '10', 'amber', 2, { mv: [[2, 290, 110], [3, 130, 230]], size: 24 });
+    U.tok(S, 510, 230, '20', 'green', 3.5, { mv: [[3.5, 350, 110], [4.5, 510, 230]], size: 24 });
+    U.tx(S, 130, 285, 'm.group(1)', 3, { mono: true }); U.tx(S, 510, 285, 'm.group(2)', 4.5, { mono: true });
+    U.say(S, 640, 340, 'il gruppo 0 è tutto il match: 10-20', 'blue', 6);
+  });
+
+  U.panel('json', 'Andata e ritorno', S => {
+    U.tok(S, 320, 50, "{1: (2, 3)}", 'blue', 0, { size: 24 });
+    U.tx(S, 390, 108, 'dumps', 1, { mono: true, anchor: 'start' }); U.arrow(S, [[320, 75], [320, 145]], 1, 'amber');
+    U.tok(S, 320, 170, '\'{"1": [2, 3]}\'', 'amber', 2.2, { size: 24 });
+    U.tx(S, 390, 228, 'loads', 3.5, { mono: true, anchor: 'start' }); U.arrow(S, [[320, 195], [320, 265]], 3.5, 'green');
+    U.tok(S, 320, 290, "{'1': [2, 3]}", 'green', 4.7, { size: 24 });
+    U.say(S, 640, 345, 'chiave str e list: non è il dizionario di partenza', 'red', 6);
+  });
+
+  U.panel('pdb', 'break e continue', S => {
+    U.code(S, 40, 20, 560, ['def sum_args(*args):', '    total = 0', '    for value in args:', '        total += value', '    return total'], { size: 20, hl: [[2.5, 1e9, 3]] });
+    U.tok(S, 540, 134, 'stop', 'red', 1.5);
+    [['(Pdb) break 7', 1], ['(Pdb) c', 2.3], ['(Pdb) p value, total', 3.5], ['(5, 0)', 4], ['(Pdb) c', 5.3], ['(Pdb) p value, total', 6.3], ['(3, 5)', 6.8]]
+      .forEach(([s, a], i) => U.tx(S, 60, 210 + i * 25, s, a, { anchor: 'start', mono: true, size: 18, fill: s[0] === '(' && s[1] !== 'P' ? C.green : C.ink }));
+    U.say(S, 640, 362, 'ogni c arriva al giro successivo', 'blue', 7.8);
+  });
+})();
+
+window.addEventListener('load',()=>{M.ICON=window.__ICONS;M.init();});
+</script>
+
+<!-- WM-FV:start -->
+<style>
+.wm-fv-tile{position:fixed;inset:0;pointer-events:none;z-index:2147483000;opacity:.08;background-image:url("data:image/svg+xml,<svg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%27420%27%20height=%27260%27><text%20x=%27210%27%20y=%27130%27%20text-anchor=%27middle%27%20transform=%27rotate%28-24%20210%20130%29%27%20font-family=%27sans-serif%27%20font-size=%2720%27%20fill=%27%23888%27>%C2%A9%202026%20Federico%20Volpe%20%C2%B7%20AD141</text></svg>")}
+.wm-fv-foot{position:fixed;left:8px;bottom:5px;z-index:2147483001;pointer-events:none;font:11px/1.2 sans-serif;color:#999;opacity:.85}
+.wm-fv-off .wm-fv-tile,.wm-fv-off .wm-fv-foot{display:none}
+@media print{.wm-fv-tile{opacity:.12}}
+</style>
+<div class="wm-fv-tile" aria-hidden="true"></div>
+<div class="wm-fv-foot">© 2026 Federico Volpe · AD141 · CC BY-NC-ND 4.0 · uso didattico, vietata la ridistribuzione</div>
+<script>try{if(window.parent!==window&&window.parent.document)document.documentElement.classList.add("wm-fv-off")}catch(e){}</script>
+<!-- WM-FV:end -->
+</body></html>
